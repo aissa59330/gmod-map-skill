@@ -118,9 +118,25 @@ Si l'utilisateur veut passer sur Hammer, lui expliquer que la régénération é
   (`reference/tools/make_lod_props.py`, puis `fix_lod_qc.py` pour les $cdmaterials).
 - Ensuite seulement : compilation, puis tournée en jeu (les rendus Blender ne remplacent pas la vérification en jeu).
 
-## 5. Compilation (tools/compile.ps1)
-- vbsp → vvis (COMPLET, jamais -fast en livraison : sinon on voit tout à travers les murs) → vrad (-final -ldr
-  -StaticPropLighting -StaticPropPolys) → bspzip (`-game` en premier) → copie dans garrysmod\maps.
+## 5. Compilation (tools/compile.ps1) — outils « ++ » de ficool2 par défaut
+- **Outils** : VVIS++, VRAD++ et BSPZIP++ (page officielle Hammer++ > Tools, archive
+  `github.com/ficool2/misc_tools/releases/download/v1/tools++_windows.zip`, jamais un miroir). **Demander avant de
+  télécharger.** Les ranger à part (`C:\Maps\tools_pp\tools++_windows\`), sans toucher aux exe de Gmod. Ils tournent
+  depuis ce dossier avec `-game <profil>` (pas besoin de les copier dans `GarrysMod\bin`). vbsp reste celui de Gmod.
+- `compile.ps1 -Tools pp|stock -Mode test|final [-Cpu] [-Threads 16] [-Tag x]` :
+  - `-Tools pp` (défaut) : vvis++ / vrad++ / bspzip++ ; `stock` seulement pour comparer ou dépanner.
+  - `-Mode test` : vvis `-fast` + vrad `-fast` (GPU) pour itérer — **jamais livré** (visibilité dégradée).
+  - `-Mode final` (défaut) : vbsp → vvis COMPLET → vrad `-ldr -final -StaticPropLighting -StaticPropPolys` → bspzip
+    → copie dans garrysmod\maps. `-threads` = nombre de threads logiques, partout.
+  - Temps de chaque outil et taille écrits dans `logs/times_<tag>.json` (à reporter dans le tableau de bench).
+- **VRAD++ GPU** (défaut) : Vulkan 1.3, GPU RTX 2000+ / RX 6000+ / Arc. **Bug connu : detail props (herbe,
+  detailsprites) noirs en GPU** → `-Cpu` pour la livraison si la map a de l'herbe ; vérifier en jeu dans tous les cas.
+  Les correctifs « props statiques noirs » des light_environment sont expérimentaux (lumière enfermée dans un cube nodraw).
+- **BSPZIP++** : pack de la liste (`-addlist`, `-game` en premier), puis `-repack -compress -threads N` (LZMA ; le
+  bspzip de Gmod ne compresse pas). Mesuré sur rp_venator_notorious (7 113 brushes, 2 700 lumières, 5800X3D +
+  RX 6750 XT) : vbsp 16 s, vvis++ complet 41 s, vrad++ -final GPU 62 s, bspzip++ 19 s, BSP 72 → 19,6 Mo.
+- Grosse map : itérer sur une **map de test séparée** (la zone seule) en `-Mode test`, ne recompiler la map
+  complète qu'aux checkpoints.
 - Packs Workshop : extraits (tools/extract_workshop.py, gère .gma et legacy .bin LZMA) dans un dossier DURABLE à
   chemin court (le Temp de Windows est vidé ; limite de 260 caractères de Source/bspzip/vrad).
 - La liste de pack est reconstruite à chaque compilation et VÉRIFIÉE (fichiers maison présents dans le .bsp).
