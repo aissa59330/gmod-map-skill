@@ -24,6 +24,15 @@ moteur d'intérieurs `reference/generator_jabiim/`. Fiches : `reference/interieu
 - Créer le projet dans un **dossier durable** (pas un dossier temporaire de session) et l'initialiser en git ;
   commit avant chaque grosse passe.
 
+## 0 bis. Références et concept validé AVANT le générateur
+Si l'utilisateur cite des maps de référence ou demande un concept : suivre `reference/analyse_refs.md`.
+- **Licences d'abord** (« DO NOT EDIT », CC BY-NC-SA, BSP protégé « Do not decompile ») : les références servent à
+  mesurer, jamais à reprendre géométrie / assets. Dire ce qui a vraiment été consulté.
+- Téléchargement (avec accord) via SteamCMD anonyme, décompilation BSPSource, mesures `reference/tools/ref_stats.py`
+  (`python -P`, pas `-I`), props cherchés dans les packs déjà imposés par le serveur avec `reference/tools/gma_tool.py`.
+- Livrer un **dossier de conception** (DA, plan de dessus en unités Hammer, coupe, circulation minutée, dimensions,
+  questions) et **attendre la validation du tracé** avant d'écrire `zones.py`.
+
 ## 1. Architecture du projet
 ```
 projet/

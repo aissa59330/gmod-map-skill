@@ -1,6 +1,8 @@
 import os, sys, struct, glob, io, lzma
-W = r"C:/Program Files (x86)/Steam/steamapps/workshop/content/4000"
-OUT = r"C:/Users/<UTILISATEUR>/gn_content"
+# Usage : python -P extract_workshop.py nom_<idworkshop> [...]   (extrait models/ et materials/ de chaque pack)
+# Dossiers réglables : GMOD_WORKSHOP (contenu 4000 de Steam) et GMOD_CONTENT_OUT (dossier DURABLE, chemin court).
+W = os.environ.get("GMOD_WORKSHOP", r"C:/Program Files (x86)/Steam/steamapps/workshop/content/4000")
+OUT = os.environ.get("GMOD_CONTENT_OUT", r"C:/Maps/content")
 def cstr(f):
     b = bytearray()
     while (c := f.read(1)) not in (b"\0", b""): b += c
@@ -24,6 +26,9 @@ for name in sys.argv[1:]:
         for p, size in ents:
             data = f.read(size)
             if not p.lower().startswith(("models/", "materials/")): continue
-            dst = os.path.join(OUT, name, p); os.makedirs(os.path.dirname(dst), exist_ok=True)
+            base = os.path.normpath(os.path.join(OUT, name))
+            dst = os.path.normpath(os.path.join(base, p))
+            if not dst.startswith(base + os.sep): print("IGNORÉ", p); continue  # chemin hors dossier
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, "wb").write(data); n += 1
     print(name, n, "fichiers")
