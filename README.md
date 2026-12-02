@@ -98,10 +98,9 @@ compilation en un clic. Installation et lancement : `atelier/LISEZMOI.md`.
 **Mettre l'Atelier sur le bureau** (application Electron, il faut aussi **Node.js LTS**, nodejs.org) :
 double-clic sur `atelier\installer.bat`, ou dans PowerShell :
 ```
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\skills\gmod-maptelier\installer.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\skills\gmod-map\atelier\installer.ps1"
 ```
-Il vérifie Python et srctools, télécharge Electron (une fois, ~100 Mo, dans `atelierpp
-ode_modules`) et crée
+Il vérifie Python et srctools, télécharge Electron (une fois, ~100 Mo, dans `atelier\app\node_modules`) et crée
 le raccourci **« Atelier »** sur le bureau (avec son icône). Un double-clic ouvre l'éditeur dans sa propre fenêtre.
 
 ## 6. Ton rôle pendant le projet

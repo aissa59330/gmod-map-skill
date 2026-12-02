@@ -19,8 +19,7 @@ Toutes les retouches sont enregistrées à part : le `.vmf` d'origine n'est jama
 ## Lancer
 - **Dans le navigateur** : double-clic sur `lancer.bat`. La page `http://localhost:8765` s'ouvre ; laisse la fenêtre noire
   ouverte pendant que tu travailles.
-- **Sur le bureau (recommandé)** : une seule fois, double-clic sur `installer.bat`. Il installe Electron dans `app
-ode_modules`
+- **Sur le bureau (recommandé)** : une seule fois, double-clic sur `installer.bat`. Il installe Electron dans `app\node_modules`
   et crée le raccourci **« Atelier »** sur le bureau. Ensuite, double-clic sur ce raccourci.
 - **Dans sa propre fenêtre, sans raccourci** : après l'installation, double-clic sur `Atelier.cmd`.
 
