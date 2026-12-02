@@ -1,0 +1,54 @@
+# --- roches et falaises (Rakata / Anaxes) : obsidienne, aiguilles, parois, pont naturel
+models/rakata/rak_rock_arch_01.mdl
+models/rakata/rkp_env_rock_wall_large_01.mdl
+models/rakata/rkp_env_rock_wall_tall_01.mdl
+models/rp_anaxes/anaxescliff01.mdl
+models/rp_anaxes/anaxescliff02.mdl
+models/rp_anaxes/anaxescliff03.mdl
+models/rp_anaxes/anaxesrock01.mdl
+models/rp_anaxes/anaxesrock02.mdl
+models/rp_anaxes/anaxesrock03.mdl
+models/rocks/rock_13.mdl
+models/rocks/rock_large_001a.mdl
+models/props_abandoned/crystals/crystal_default/crystal_cluster_wall_huge_a.mdl
+models/props_abandoned/crystals/crystal_default/crystal_cluster_wall_huge_b.mdl
+# --- ruines / temple sith
+models/rakata/structures/mak_arch_house_a.mdl
+models/rakata/structures/mak_arch_house_b.mdl
+models/rakata/structures/mak_arch_blockbuildings_d.mdl
+models/rakata/structures/rkp_arch_ruins_playscape_1.mdl
+models/rakata/structures/rkp_arch_ruins_playscape_2.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/imperial/imp_sith_ruins_statue_chair.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/ruins/ruins_large_statue.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/sith/sith_tomb_statue_01.mdl
+models/niksacokica/sith/sith_academy_main_obelisk.mdl
+models/niksacokica/ruins/ruins_jedi_statue_destroyed.mdl
+# --- avant-poste impérial, raffinerie, mines
+models/props/starwars/tech/imperial_deflector.mdl
+models/shystudios/rb/rb_raydome.mdl
+models/shystudios/rb/cornertower/rb_cornertower.mdl
+models/shystudios/rb/cornertower/rb_blastertower.mdl
+models/shystudios/rb/pipes/rb_pipetruss.mdl
+models/shystudios/rb/reactor/rb_reactor_core_lower.mdl
+models/shystudios/rb/reactor/reactor_cage.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/imperial/imp_guardhouse.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/imperial/imp_camper.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/neutral/neu_chem_tank.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/neutral/neu_bunker_denova.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/neutral/neu_bunker.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/neutral/neu_industrial_tower.mdl
+models/starwars/syphadias/props/sw_tor/bioware_ea/props/neutral/neu_tent_large.mdl
+models/props/starwars/tech/refinery.mdl
+models/props/starwars/weapons/imperial_turbolaser.mdl
+models/elitelukas/imp/landeplattform_v2.mdl
+models/elitelukas/imp/gate_v1.mdl
+models/elitelukas/imp/turret_ds.mdl
+models/niksacokica/imperial/imp_turret_manned.mdl
+models/niksacokica/construction/construction_mining_drill_01.mdl
+models/niksacokica/items/construction_crane.mdl
+models/jayarr/ond_scaff_platform.mdl
+# --- épave
+models/salty/muni-debris.mdl
+models/lordtrilobite/starwars/isd/isd_wreck2_16.mdl
+models/niksacokica/debris/debris_ship_medium_e.mdl
+models/props/starwars/vehicles/atte_crash.mdl

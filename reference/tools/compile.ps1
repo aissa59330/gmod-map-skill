@@ -68,7 +68,7 @@ if (Test-Path "$Src.lin") { Write-Host "LEAK detecte ($Src.lin) - voir $Log"; ex
 if ($rc -ne 0 -or -not (Test-Path "$Src.bsp")) { Write-Host "vbsp a echoue (code $rc) - voir $Log"; exit 1 }
 $rc = Run-Tool "vvis" "$visFast-threads $Threads -game `"$Game`" `"$Src`""
 if ($rc -ne 0) { Write-Host "vvis a echoue (code $rc)"; exit 1 }
-$radArgs = if ($Mode -eq "final") { "-ldr -final -StaticPropLighting -StaticPropPolys" } else { "-fast -ldr -StaticPropLighting" }
+$radArgs = if ($Mode -eq "final") { "-ldr -final -noskyboxrecurse -StaticPropLighting -StaticPropPolys" } else { "-fast -ldr -noskyboxrecurse -StaticPropLighting" }   # -noskyboxrecurse : un ciel 3D qui recopie le relief fait des taches noires
 if ($Cpu -and $Tools -eq "pp") { $radArgs += " -cpu" }
 $rc = Run-Tool "vrad" "$radArgs -threads $Threads -game `"$Game`" `"$Src`""
 if ($rc -ne 0) { Write-Host "vrad a echoue (code $rc)"; exit 1 }

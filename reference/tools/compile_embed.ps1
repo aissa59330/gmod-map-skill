@@ -48,7 +48,7 @@ if ($rc -ne 0 -or -not (Test-Path "$Src.bsp")) { Write-Host "vbsp a echoue (code
 $vis = if ($Fast) { "-fast " } else { "" }
 $rc = Run-Tool "vvis.exe" "$vis-game `"$Game`" `"$Src`""
 if ($rc -ne 0) { Write-Host "vvis a echoue (code $rc)"; exit 1 }
-$rad = if ($Final) { "-ldr -final -StaticPropLighting -StaticPropPolys" } elseif ($Fast) { "-fast -ldr -StaticPropLighting" } else { "-ldr -StaticPropLighting" }
+$rad = if ($Final) { "-ldr -final -noskyboxrecurse -StaticPropLighting -StaticPropPolys" } elseif ($Fast) { "-fast -ldr -noskyboxrecurse -StaticPropLighting" } else { "-ldr -noskyboxrecurse -StaticPropLighting" }
 $rc = Run-Tool "vrad.exe" "$rad -game `"$Game`" `"$Src`""
 if ($rc -ne 0) { Write-Host "vrad a echoue (code $rc)"; exit 1 }
 $unread = Select-String -Path $Log -Pattern "Unable to load file" | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique

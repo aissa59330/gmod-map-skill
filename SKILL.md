@@ -9,7 +9,8 @@ Méthode éprouvée sur « Opération Givre Noir » (map Clone Wars 11 phases, 1
 Triple Front et Jabiim (terrain ouvert, ville vivante, intérieurs meublés).
 Code de référence complet et fonctionnel : `reference/` (générateur `reference/generator/`, outils `reference/tools/`,
 addons de test `reference/addons/`, ancien CLAUDE.md du projet `reference/CLAUDE_givre_noir.md`),
-moteur d'intérieurs `reference/generator_jabiim/`. Fiches : `reference/interieurs.md`, `mesures.md`, `style_vexis.md`, `publication.md`.
+moteur d'intérieurs `reference/generator_jabiim/`, moteur « planète » en déplacements `reference/generator_oricon/`
+(fiche `reference/planete.md`, outils `reference/tools_oricon/`). Fiches : `reference/interieurs.md`, `mesures.md`, `style_vexis.md`, `publication.md`.
 **Ne pas recopier ce design** : réutiliser la MÉTHODE et les outils, le tracé doit être celui que l'utilisateur demande.
 
 ## 0. Avant de commencer (demander à l'utilisateur)
@@ -134,13 +135,16 @@ Si l'utilisateur veut passer sur Hammer, lui expliquer que la régénération é
   depuis ce dossier avec `-game <profil>` (pas besoin de les copier dans `GarrysMod\bin`). vbsp reste celui de Gmod.
 - `compile.ps1 -Tools pp|stock -Mode test|final [-Cpu] [-Threads 16] [-Tag x]` :
   - `-Tools pp` (défaut) : vvis++ / vrad++ / bspzip++ ; `stock` seulement pour comparer ou dépanner.
-  - `-Mode test` : vvis `-fast` + vrad `-fast` (GPU) pour itérer — **jamais livré** (visibilité dégradée).
-  - `-Mode final` (défaut) : vbsp → vvis COMPLET → vrad `-ldr -final -StaticPropLighting -StaticPropPolys` → bspzip
+  - `-Mode test` : vvis `-fast` + vrad `-fast -noskyboxrecurse` (GPU) pour itérer — **jamais livré** (visibilité dégradée).
+  - `-Mode final` (défaut) : vbsp → vvis COMPLET → vrad `-ldr -final -noskyboxrecurse -StaticPropLighting -StaticPropPolys` → bspzip
     → copie dans garrysmod\maps. `-threads` = nombre de threads logiques, partout.
   - Temps de chaque outil et taille écrits dans `logs/times_<tag>.json` (à reporter dans le tableau de bench).
 - **VRAD++ GPU** (défaut) : Vulkan 1.3, GPU RTX 2000+ / RX 6000+ / Arc. **Bug connu : detail props (herbe,
   detailsprites) noirs en GPU** → `-Cpu` pour la livraison si la map a de l'herbe ; vérifier en jeu dans tous les cas.
   Les correctifs « props statiques noirs » des light_environment sont expérimentaux (lumière enfermée dans un cube nodraw).
+- **Ciel 3D qui recopie le relief de la map (échelle 1/16) = taches noires partout** : par défaut VRAD prolonge les rayons
+  qui touchent le ciel DANS la salle du ciel 3D ; le relief réduit (plus grossier que le vrai) masque alors soleil ET ambiance
+  (ombres en taches nettes, insensibles à la force de l’ambiance, identiques en GPU et CPU). Toujours `-noskyboxrecurse` sur vrad.
 - **BSPZIP++** : pack de la liste (`-addlist`, `-game` en premier), puis `-repack -compress -threads N` (LZMA ; le
   bspzip de Gmod ne compresse pas). Mesuré sur rp_venator_notorious (7 113 brushes, 2 700 lumières, 5800X3D +
   RX 6750 XT) : vbsp 16 s, vvis++ complet 41 s, vrad++ -final GPU 62 s, bspzip++ 19 s, BSP 72 → 19,6 Mo.
@@ -202,6 +206,11 @@ versions, rien d'autre de lourd sur le PC. Détails, pièges et conseils pour le
 Restyler sans réécrire (MAT_REMAP / PROP_SWAP), immeubles à socle creux praticable, limite des 65 536 sommets, ville qui
 raconte une histoire, lieux RP nommés, monde vivant plafonné, matériaux de modèle sur des brushes, photos de présentation
 automatiques : `reference/style_vexis.md` (modules dans `reference/generator_tf/`).
+
+## 6 ter bis. Planète entière en terrain réaliste (moteur Oricon)
+Map « une planète » à ±16 384 : relief numpy → déplacements, lave, routes, ciel 3D qui prolonge l'horizon, bâtiments en
+modèles posés sur le relief (sans grille), contrôle des trous sans compiler, photos en jeu. Tout est dans
+`reference/planete.md` (chaîne, règles de pose, diagnostic de l'éclairage, reprise de bâtiments d'autres maps sous licence).
 
 ## 6 quater. Bâtiments explorables et intérieurs
 Lire `reference/interieurs.md` dès qu'il faut meubler, rendre explorables ou densifier des bâtiments. L'essentiel :
