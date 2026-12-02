@@ -15,6 +15,7 @@ Elle contient la méthode (`SKILL.md`) et un projet complet qui fonctionne comme
 | **Garry's Mod** (Steam) | le jeu + ses outils de compilation (`vbsp`, `vvis`, `vrad`, `bspzip` dans `GarrysMod\bin\`) | Steam |
 | **Python 3.10 ou plus** + **srctools** + **Pillow** | le générateur de map et les textures | python.org, puis `pip install srctools pillow` |
 | **Blender** (4.x ou 5.x) + extension **Plumber** | aperçus de la map avant compilation, allègement des props | blender.org ; Plumber : Édition > Préférences > Get Extensions > « Plumber » |
+| **Node.js LTS** | l'Atelier en application de bureau (Electron) | nodejs.org |
 | **Git** (conseillé) | sauvegarde avant chaque grosse modification | git-scm.com |
 | **gmpublisher** (pour publier) | publier / mettre à jour la map sur le Workshop | github.com/WilliamVenner/gmpublisher |
 
@@ -93,6 +94,15 @@ le dire à Claude. Claude adapte tout ça lui-même au début du projet.
 ## 5 bis. L'application Atelier (`atelier/`)
 Éditeur de maps en 3D qui va avec cette compétence : retouches, emprunts de bâtiments sous licence, génération et
 compilation en un clic. Installation et lancement : `atelier/LISEZMOI.md`.
+
+**Mettre l'Atelier sur le bureau** (application Electron, il faut aussi **Node.js LTS**, nodejs.org) :
+double-clic sur `atelier\installer.bat`, ou dans PowerShell :
+```
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.claude\skills\gmod-maptelier\installer.ps1"
+```
+Il vérifie Python et srctools, télécharge Electron (une fois, ~100 Mo, dans `atelierpp
+ode_modules`) et crée
+le raccourci **« Atelier »** sur le bureau (avec son icône). Un double-clic ouvre l'éditeur dans sa propre fenêtre.
 
 ## 6. Ton rôle pendant le projet
 

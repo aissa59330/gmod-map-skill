@@ -13,13 +13,16 @@ Toutes les retouches sont enregistrées à part : le `.vmf` d'origine n'est jama
 | Python 3.10+ et `srctools` (`python -m pip install srctools`) | oui | le serveur de l'Atelier et la lecture des maps |
 | Garry's Mod (Steam) | oui | les modèles, les textures et les outils de compilation (trouvé automatiquement) |
 | Blender 4.x + addon **Plumber** | pour la 3D | aperçus 3D et vignettes des modèles (trouvé automatiquement) |
-| Node.js | non | seulement pour l'ouvrir dans sa propre fenêtre (sinon il s'ouvre dans le navigateur) |
+| Node.js LTS | pour l'application de bureau | télécharge Electron (sinon l'Atelier s'ouvre dans le navigateur) |
 | Internet | oui | la vue 3D charge la bibliothèque three.js en ligne |
 
 ## Lancer
 - **Dans le navigateur** : double-clic sur `lancer.bat`. La page `http://localhost:8765` s'ouvre ; laisse la fenêtre noire
   ouverte pendant que tu travailles.
-- **Dans sa propre fenêtre** : une seule fois, dans le dossier `app`, tape `npm install`. Ensuite, double-clic sur `Atelier.cmd`.
+- **Sur le bureau (recommandé)** : une seule fois, double-clic sur `installer.bat`. Il installe Electron dans `app
+ode_modules`
+  et crée le raccourci **« Atelier »** sur le bureau. Ensuite, double-clic sur ce raccourci.
+- **Dans sa propre fenêtre, sans raccourci** : après l'installation, double-clic sur `Atelier.cmd`.
 
 Au premier lancement, l'Atelier cherche Gmod, Blender et Claude tout seul. Si un chemin n'est pas trouvé, il se règle dans
 l'écran des réglages (le fichier `reglages.json` est créé à côté, il reste sur ton PC).
