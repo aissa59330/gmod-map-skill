@@ -1,0 +1,14 @@
+{
+  "name": "atelier",
+  "productName": "Atelier",
+  "version": "1.0.0",
+  "description": "Atelier - éditeur de maps Gmod (fenêtre de bureau autour de serveur.py)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^39.0.0"
+  }
+}

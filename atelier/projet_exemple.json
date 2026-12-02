@@ -1,0 +1,15 @@
+{
+ "nom": "Ma map",
+ "description": "Une phrase pour reconnaître la map dans la liste",
+ "type": "generateur",
+ "generer": ["{python}", "-P", "generator/build.py"],
+ "compiler": ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/compile.ps1", "-Mode", "test"],
+ "vmf": "build/ma_map.vmf",
+ "retouches": "atelier_retouches.json",
+ "objets": "build/editeur_objets.json",
+ "relief": "build/editeur_relief.bin",
+ "log_vbsp": "logs/compile.log",
+ "travail": "build",
+ "contenu": ["C:/Maps/content/ma_map"],
+ "consignes": "Ce que Claude doit savoir sur cette map (facultatif)."
+}

@@ -90,6 +90,10 @@ le dire à Claude. Claude adapte tout ça lui-même au début du projet.
 
 ---
 
+## 5 bis. L'application Atelier (`atelier/`)
+Éditeur de maps en 3D qui va avec cette compétence : retouches, emprunts de bâtiments sous licence, génération et
+compilation en un clic. Installation et lancement : `atelier/LISEZMOI.md`.
+
 ## 6. Ton rôle pendant le projet
 
 - **Tester en jeu** et envoyer des captures (F12) + la position (`getpos` dans la console) de ce qui ne va pas.

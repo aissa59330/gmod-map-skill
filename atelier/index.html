@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier</title>
+<style>
+:root{--fond:#14121a;--panneau:#1f1c27ee;--bord:#3a3448;--texte:#ece8f4;--doux:#a49cb6;--accent:#ff8a3d;--ok:#5fd38d;--alerte:#ffc145;--danger:#ff5d5d;--bleu:#6aa8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font:14px/1.35 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0}
+button{background:#2c2738;color:var(--texte);border:1px solid var(--bord);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.principal{background:var(--accent);color:#1a1208;border-color:var(--accent);font-weight:600}
+button.danger{border-color:#7a3434}
+button:disabled{opacity:.5;cursor:default}
+input,select{background:#15131c;color:var(--texte);border:1px solid var(--bord);border-radius:7px;padding:6px 8px;font:inherit;width:100%}
+.panneau{position:fixed;background:var(--panneau);border:1px solid var(--bord);border-radius:12px;backdrop-filter:blur(6px)}
+#barre{top:10px;left:10px;right:10px;height:52px;display:flex;align-items:center;gap:8px;padding:0 12px}
+#barre h1{font-size:17px;margin:0 10px 0 0;white-space:nowrap}
+#barre .sep{width:1px;height:28px;background:var(--bord);margin:0 4px}
+#statut{margin-left:auto;color:var(--doux);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#filtres{display:flex;gap:6px}
+#filtres label{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--doux);cursor:pointer;white-space:nowrap}
+#filtres input{width:auto}
+#gauche{top:72px;left:10px;bottom:10px;width:300px;display:flex;flex-direction:column;padding:10px;gap:8px}
+.onglets{display:flex;gap:6px}
+.onglets button{flex:1}
+.onglets button.actif{border-color:var(--accent);color:var(--accent)}
+#liste,#resultats{flex:1;min-height:180px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+.item{padding:7px 9px;border-radius:8px;border:1px solid transparent;cursor:pointer;background:#25212f}
+.item:hover{border-color:var(--bord)}
+.item.actif{border-color:var(--accent);background:#3a2a1f}
+.item b{display:block;font-weight:600}
+.item span{color:var(--doux);font-size:12px}
+#resultats .item{padding:5px 9px;display:flex;gap:8px;align-items:center}
+#resultats .item .txt{min-width:0;flex:1}
+#resultats .item span{display:block;line-height:1.35}
+#resultats .vig{width:64px;height:64px;flex:none;border-radius:6px;background:#1a1722;object-fit:contain}
+#resultats .item:hover .vig{background:#2e2940}
+#b_vig{flex:none;margin:2px 0}
+.pastille{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#limites{top:72px;right:10px;width:280px;padding:10px 12px}
+#limites h2,#selection h2{font-size:13px;margin:0 0 6px;color:var(--doux);text-transform:uppercase;letter-spacing:.05em}
+.ligne{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.jauge{margin-top:5px}
+.jauge .fond{height:6px;background:#2a2533;border-radius:3px;overflow:hidden}
+.jauge .rempli{height:100%}
+#selection{right:10px;bottom:10px;width:280px;padding:10px 12px;display:none}
+#selection .grille{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#selection label{font-size:12px;color:var(--doux)}
+#selection .actions{display:flex;gap:6px;flex-wrap:wrap}
+#apercu{position:relative;height:clamp(120px,19vh,210px);flex:none;border:1px solid var(--bord);border-radius:8px;background:radial-gradient(#2a2535,#141118);overflow:hidden}
+#apercu canvas{display:block;width:100%!important;height:100%!important}
+#apercu_msg{position:absolute;left:8px;right:8px;bottom:6px;font-size:12px;color:var(--doux);text-align:center;pointer-events:none}
+#console{top:72px;right:10px;bottom:10px;width:400px;display:none;flex-direction:column;padding:10px;gap:8px;z-index:3}
+#console h2{font-size:13px;margin:0;color:var(--doux);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+#c_fil{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.bulle{padding:7px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bulle.moi{background:#3a2a1f;border:1px solid #6b4426;align-self:flex-end;max-width:88%}
+.bulle.texte{background:#25212f;border:1px solid var(--bord)}
+.bulle.outil{background:none;color:var(--doux);font:12px Consolas,monospace;padding:0 4px}
+.bulle.erreur,.bulle.connexion{background:#3a1f22;border:1px solid #7a3434}
+#c_message{background:#15131c;color:var(--texte);border:1px solid var(--bord);border-radius:7px;padding:6px 8px;font:inherit;width:100%;resize:none;height:70px}
+#console .actions{display:flex;gap:6px;align-items:center}
+#console .actions label{font-size:12px;color:var(--doux);display:flex;gap:4px;align-items:center;margin-right:auto}
+#console .actions input{width:auto}
+#aide{left:320px;bottom:10px;padding:8px 12px;font-size:12px;color:var(--doux);max-width:560px}
+#aide kbd{background:#2c2738;border:1px solid var(--bord);border-radius:4px;padding:0 4px;color:var(--texte)}
+#info{position:fixed;pointer-events:none;background:#000c;padding:4px 8px;border-radius:6px;font-size:12px;display:none;z-index:5}
+#journal{left:320px;right:300px;top:72px;max-height:180px;overflow:auto;padding:8px 12px;font:12px Consolas,monospace;white-space:pre-wrap;display:none}
+#chargement{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--fond);z-index:10}
+#mode{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1a1208;padding:6px 14px;border-radius:20px;font-weight:600;display:none;z-index:4}
+#accueil{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 30% 20%,#2a2236,#0f0d14 70%);display:none;overflow:auto;padding:40px 16px}
+#accueil .boite{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+#accueil h2{font-size:26px;margin:0}
+#accueil h3{font-size:13px;margin:6px 0 0;color:var(--doux);text-transform:uppercase;letter-spacing:.05em}
+#accueil .sous{color:var(--doux);margin:-10px 0 0}
+#a_projets{display:flex;flex-direction:column;gap:8px}
+.carte{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#1f1c27;border:1px solid var(--bord);border-radius:12px}
+.carte.dernier{border-color:var(--accent)}
+.carte .txt{flex:1;min-width:0}
+.carte .nom{font-weight:600;font-size:16px}
+.carte .desc,.carte .dos{color:var(--doux);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carte.ko{opacity:.6}
+#accueil .rang{display:flex;gap:8px;flex-wrap:wrap}
+#a_verif{display:flex;flex-direction:column;gap:6px}
+.ligne-v{display:flex;gap:10px;padding:8px 12px;background:#1a1722;border:1px solid var(--bord);border-radius:10px}
+.ligne-v .i{width:20px;text-align:center}
+.ligne-v .d{color:var(--doux);font-size:12px;word-break:break-all}
+.ligne-v .aide{color:var(--alerte);font-size:12px;margin-top:3px}
+#a_msg{color:var(--alerte);min-height:1em}
+#accueil .cadre{display:flex;flex-direction:column;gap:10px;padding:14px;background:#1f1c27;border:1px solid var(--accent);border-radius:12px}
+#accueil label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--doux)}
+#accueil .choix-vmf{display:flex;flex-direction:column;gap:6px}
+#accueil .choix-vmf button{text-align:left}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="chargement">Chargement de la map…</div>
+<div id="mode"></div>
+<div id="info"></div>
+
+<div id="accueil"><div class="boite">
+  <h2>🪐 Atelier — quelle map voulez-vous modifier ?</h2>
+  <p class="sous">Choisis une map de ta liste, ou ajoute le dossier d'une map (celui qui contient « atelier.json »).</p>
+  <div id="a_projets"></div>
+  <div class="rang">
+    <button id="a_ajouter" class="principal">➕ Ajouter une map (dossier)</button>
+    <button id="a_nouvelle">✨ Nouvelle map</button>
+  </div>
+  <div id="a_choix" class="cadre" style="display:none"></div>
+  <div id="a_form" class="cadre" style="display:none">
+    <h3 style="margin-top:0">Nouvelle map</h3>
+    <label>Nom de la map (minuscules, chiffres et _ : c'est aussi le nom du fichier dans Gmod)
+      <input id="n_nom" placeholder="ex. rp_ma_planete" maxlength="40"></label>
+    <div class="rang">
+      <label style="flex:1">Taille <select id="n_taille">
+        <option value="petite">Petite (4 096 u, ~80 m)</option><option value="moyenne" selected>Moyenne (8 192 u, ~160 m)</option>
+        <option value="grande">Grande (16 384 u, ~310 m)</option><option value="immense">Immense (30 720 u, le maximum de Source)</option></select></label>
+      <label style="flex:1">Sol <select id="n_sol">
+        <option value="herbe">Herbe</option><option value="terre">Terre</option><option value="neige">Neige</option>
+        <option value="sable">Sable</option><option value="beton">Béton</option><option value="grille">Grille de test</option></select></label>
+    </div>
+    <label>Emplacement (un dossier au nom de la map y sera créé)
+      <div class="rang"><input id="n_parent" style="flex:1"><button id="n_parcourir">📁 Choisir…</button></div></label>
+    <div class="rang"><button id="n_creer" class="principal">Créer la map</button><button id="n_annuler">Annuler</button></div>
+  </div>
+  <div id="a_msg"></div>
+  <h3>Mon installation</h3>
+  <div class="rang"><button id="a_verifier">🔧 Vérifier mon installation</button></div>
+  <div id="a_verif"></div>
+</div></div>
+
+<div id="barre" class="panneau">
+  <h1 id="titre">🪐 Atelier</h1>
+  <button id="b_maps" title="Changer de map">🗂 Maps</button>
+  <button id="b_generer" class="principal" title="Applique tes modifications à la map (≈30 s)">⚙ Générer</button>
+  <button id="b_compiler" title="Compile la map de test et la copie dans Gmod (≈2 min)">▶ Compiler (test)</button>
+  <div class="sep"></div>
+  <button id="b_mode" title="Touche V : map comme en jeu ou blocs de couleur">🎮 Vue jeu</button>
+  <button id="b_dessus" title="Touche T">⬇ Vue de dessus</button>
+  <button id="b_annuler" title="Ctrl+Z">↶ Annuler</button>
+  <button id="b_journal">📜 Journal</button>
+  <button id="b_console" title="Parler à Claude : il peut modifier la map pour toi">🤖 Claude</button>
+  <div class="sep"></div>
+  <div id="filtres"></div>
+  <div id="statut">…</div>
+</div>
+
+<div id="gauche" class="panneau">
+  <div class="onglets"><button id="o_ajouter" class="actif">＋ Ajouter</button><button id="o_importer">⇪ Importer</button></div>
+  <div id="p_ajouter" style="display:contents">
+    <input id="recherche" placeholder="Chercher (tente, caisse, tour…)">
+    <select id="categorie"><option value="">Toutes les catégories</option></select>
+    <div id="liste"></div>
+  </div>
+  <div id="p_importer" style="display:none;flex:1;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding-right:4px">
+    <select id="src_mdl"><option value="installe" selected>🗺 Props de mes maps installées</option><option value="projet">📦 Contenu de ce projet</option><option value="blocs">🧱 Bâtiments en blocs d'une map</option></select>
+    <div id="opt_installe" class="rang" style="font-size:12px;align-items:center;gap:6px">
+      <select id="taille_mdl" style="flex:1" title="Taille minimale (plus grande dimension)"><option value="1024">Très grands (≥ 20 m)</option><option value="400" selected>Grands (≥ 8 m)</option><option value="128">Moyens et plus (≥ 2,5 m)</option><option value="0">Toutes les tailles</option></select>
+      <button id="b_refaire_inv" title="Relire les maps (après un nouvel abonnement Workshop)" style="padding:2px 8px">↻</button>
+    </div>
+    <div id="opt_installe2" class="rang" style="font-size:12px;gap:6px">
+      <select id="carte_mdl" style="flex:1;min-width:0"><option value="">🗺 Toutes les maps</option></select>
+      <select id="type_mdl" style="flex:1;min-width:0"><option value="">Tous les types</option></select>
+    </div>
+    <input id="rech_mdl" placeholder="Chercher (nom du modèle, de la map ou de l'addon)">
+    <div id="resultats"></div>
+    <div id="zone_blocs" style="display:none;flex-direction:column;gap:6px">
+      <div class="rang" style="align-items:center;gap:6px;font-size:12px"><b id="bl_map" style="flex:1;word-break:break-all"></b><button id="bl_changer" style="padding:2px 8px">↩ Autre map</button></div>
+      <select id="bl_niveau" title="Les maps RP empilent souvent plusieurs zones à des hauteurs différentes : choisis celle qui a le bâtiment"></select>
+      <canvas id="plan_blocs" style="width:100%;height:clamp(150px,26vh,260px);flex:none;border:1px solid var(--bord);border-radius:8px;background:#141118;cursor:crosshair;touch-action:none"></canvas>
+      <div style="font-size:11px;color:var(--doux)">① Choisis le niveau ② clique un bâtiment orange (ou trace un rectangle) ③ regarde-le en 3D en bas ④ Importer. Molette : zoom · clic droit glissé : déplacer.</div>
+      <div id="bl_liste" style="max-height:110px;overflow:auto;display:flex;flex-direction:column;gap:2px"></div>
+      <div class="rang" style="align-items:center;gap:6px;font-size:12px">Hauteur de <input id="bl_z0" type="number" step="16" style="width:70px"> à <input id="bl_z1" type="number" step="16" style="width:70px">
+        <button id="bl_voir" style="margin-left:auto" disabled>👁 Voir en 3D</button></div>
+    </div>
+    <div id="apercu"><div id="apercu_msg">Clique un modèle pour le voir en 3D avant de l'importer</div></div>
+    <input id="nom_import" placeholder="Nom court (ex. ma_tente)">
+    <button id="b_importer" class="principal" disabled>Importer ce modèle</button>
+    <div id="msg_import" style="font-size:12px;color:var(--doux)"></div>
+  </div>
+</div>
+
+<div id="limites" class="panneau">
+  <h2>Limites de la map</h2>
+  <div class="ligne"><span>Map (Source)</span><b>±16 384</b></div>
+  <div class="ligne"><span>Terrain jouable</span><b id="l_bord">±15 872</b></div>
+  <div class="ligne"><span>Souris</span><b id="l_souris">—</b></div>
+  <div class="ligne"><span>Objets / modifs</span><b id="l_compte">—</b></div>
+  <div id="jauges"></div>
+</div>
+
+<div id="selection" class="panneau">
+  <h2>Sélection</h2>
+  <div id="s_nom" style="font-weight:600"></div>
+  <div id="s_id" style="font-size:12px;color:var(--doux);word-break:break-all"></div>
+  <div class="grille">
+    <div><label>X</label><input id="s_x" type="number" step="1"></div>
+    <div><label>Y</label><input id="s_y" type="number" step="1"></div>
+    <div><label>Rotation (°)</label><input id="s_yaw" type="number" step="1"></div>
+    <div><label>Hauteur +/−</label><input id="s_dz" type="number" step="1"></div>
+  </div>
+  <div class="actions">
+    <button id="s_dupliquer" title="Ctrl+D">⧉ Dupliquer</button>
+    <button id="s_retablir" title="Remet l'objet comme le générateur l'avait posé">↺ Rétablir</button>
+    <button id="s_supprimer" class="danger" title="Suppr">🗑 Supprimer</button>
+  </div>
+</div>
+
+<div id="journal" class="panneau"></div>
+
+<div id="console" class="panneau">
+  <h2>🤖 Claude <span style="margin-left:auto"></span><button id="c_nouveau" title="Oublie la conversation et repart de zéro">Nouvelle</button><button id="c_fermer">✕</button></h2>
+  <div id="c_fil"><div class="bulle texte">Demande-moi ce que tu veux changer, par exemple : « ajoute 5 caisses autour de l'objet choisi » ou « tourne toutes les tentes du camp vers le nord ». Je modifie les fichiers, la vue se met à jour, puis tu cliques ⚙ Générer.</div></div>
+  <textarea id="c_message" placeholder="Écris ici… (Entrée = envoyer, Maj+Entrée = nouvelle ligne)"></textarea>
+  <div class="actions">
+    <label><input type="checkbox" id="c_sel" checked>joindre l'objet choisi</label>
+    <button id="c_stop" class="danger" style="display:none">■ Arrêter</button>
+    <button id="c_envoyer" class="principal">Envoyer</button>
+  </div>
+</div>
+
+<div id="aide" class="panneau">
+  <kbd>Clic gauche</kbd> choisir · <kbd>glisser</kbd> un objet = le déplacer · <kbd>glisser</kbd> le vide = tourner la vue ·
+  <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer (<kbd>Maj</kbd> vite, <kbd>Espace</kbd>/<kbd>C</kbd> monter/descendre) · <kbd>clic droit</kbd> glisser la vue · <kbd>molette</kbd> zoom · <kbd>A</kbd>/<kbd>E</kbd> tourner l'objet ·
+  <kbd>PgPréc</kbd>/<kbd>PgSuiv</kbd> monter/descendre de 1 (<kbd>Maj</kbd> : 16) · <kbd>Maj</kbd>+<kbd>A</kbd>/<kbd>E</kbd> tourner de 1° · <kbd>Suppr</kbd> supprimer · <kbd>Ctrl+Z</kbd> annuler · <kbd>T</kbd> vue de dessus · <kbd>Échap</kbd> annuler le placement
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {DRACOLoader} from "three/addons/loaders/DRACOLoader.js";
+const chargeur = new GLTFLoader();
+const draco = new DRACOLoader(); draco.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/");
+chargeur.setDRACOLoader(draco);
+let modeJeu = true;                   // true = map et modèles comme en jeu, false = blocs de couleur
+let monde = null;                     // map exportée par Blender (brushes + terrain texturés)
+let dispo3d = {};                     // modèles qui ont un fichier .glb
+const modeles3d = new Map();          // clé -> Promise<scène du modèle>
+const groupeVisuels = new THREE.Group();
+
+// ---------------------------------------------------------------- état
+const COULEURS = {batiment:0x6aa8ff, interieur:0x5fd38d, roche:0x8a8294, petit:0xffc145, dantooine:0xff8a3d};
+const NOMS_CAT = {batiment:"Bâtiments", interieur:"Intérieurs", roche:"Roches", petit:"Petits objets", dantooine:"Dantooine"};
+let exp = null, R = null, relief = null;
+let pile = [];                        // annulation
+let sel = null;                       // {type:"objet"|"morceau", id}
+let placement = null;                 // clé de modèle à poser
+let versions = {};
+const meshes = new Map();             // id -> mesh
+const base = new Map();               // id -> objet exporté
+const morceaux = new Map();           // nom -> mesh
+const filtres = {batiment:true, interieur:true, roche:true, petit:true, dantooine:true};
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- 3D
+const rendu = new THREE.WebGLRenderer({antialias:true, logarithmicDepthBuffer:true});
+rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+$("scene").appendChild(rendu.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a2230);
+scene.fog = new THREE.Fog(0x2a2230, 30000, 70000);
+const camera = new THREE.PerspectiveCamera(55, 1, 20, 200000);
+const controles = new OrbitControls(camera, rendu.domElement);
+controles.enableDamping = true;
+controles.maxPolarAngle = Math.PI * 0.495;
+controles.mouseButtons = {LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN};
+controles.screenSpacePanning = false;
+const V = (x, y, z) => new THREE.Vector3(x, z, -y);   // monde Source -> three (y vers le haut)
+rendu.toneMapping = THREE.ACESFilmicToneMapping; rendu.toneMappingExposure = 1.1;
+scene.add(new THREE.HemisphereLight(0xe0d0ff, 0x4a3028, 1.6));
+const soleil = new THREE.DirectionalLight(0xffc596, 2.6);
+{ // même direction que le light_environment de la map (pitch -25, yaw 135)
+  const y = 135 * Math.PI / 180, p = 25 * Math.PI / 180;
+  soleil.position.copy(V(-Math.cos(y) * Math.cos(p), -Math.sin(y) * Math.cos(p), Math.sin(p)).multiplyScalar(20000));
+}
+scene.add(soleil);
+scene.add(groupeVisuels);
+function taille(){ const w = innerWidth, h = innerHeight; rendu.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", taille); taille();
+
+const groupeObjets = new THREE.Group(); scene.add(groupeObjets);
+const groupeMorceaux = new THREE.Group(); scene.add(groupeMorceaux);
+let terrain = null;
+const boite = new THREE.BoxGeometry(1, 1, 1);
+const mats = {};
+for (const [c, col] of Object.entries(COULEURS)) {
+  mats[c] = new THREE.MeshLambertMaterial({color: col});
+  mats[c + "_mod"] = new THREE.MeshLambertMaterial({color: col, emissive: 0xff3d9a, emissiveIntensity: .45});
+}
+mats.dantooine.transparent = true; mats.dantooine.opacity = .45;
+const matSel = new THREE.MeshLambertMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .55});
+const matSelJeu = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .22, depthWrite: false});
+const matCache = new THREE.MeshBasicMaterial({visible: false});        // boîte invisible qui sert à attraper l'objet
+const matModJeu = new THREE.MeshBasicMaterial({color: 0xff3d9a, transparent: true, opacity: .10, depthWrite: false});
+const matMorceauJeu = new THREE.MeshBasicMaterial({color: 0xff8a3d, transparent: true, opacity: .10, depthWrite: false});
+
+// ---------------------------------------------------------------- map et modèles « comme en jeu »
+function chargeMonde(){
+  return new Promise(ok => chargeur.load("/3d/monde.glb?v=" + Date.now(), g => {
+    if (monde) { scene.remove(monde); monde.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    monde = g.scene; monde.visible = modeJeu; scene.add(monde);
+    monde.traverse(o => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (/tools\//i.test(m.name || "")) { o.visible = false; return; }   // faces invisibles en jeu (nodraw, clip…)
+      m.vertexColors = false;            // couleurs de sommets = mélange de textures Source, pas une couleur
+      if (!m.userData.eclaircie) {       // en jeu, l'éclairage précalculé éclaircit beaucoup ces textures sombres
+        m.userData.eclaircie = true;
+        m.color.multiplyScalar(2.4);
+        if (/lava|lave/i.test(m.name || "") && m.map) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 1.4; }
+      }
+      m.needsUpdate = true;
+    });
+    if (terrain) terrain.visible = !modeJeu;
+    ok(true);
+  }, undefined, () => ok(false)));
+}
+function modele3d(k){
+  if (!dispo3d[k]) return null;
+  if (!modeles3d.has(k)) modeles3d.set(k, new Promise(ok => chargeur.load(`/3d/modeles/${k}.glb?v=${dispo3d[k]}`,
+    g => ok(g.scene), undefined, () => ok(null))));
+  return modeles3d.get(k);
+}
+// bâtiment emprunté retexturé : modèle 3D à part (même calcul que cle_variante() dans serveur.py)
+function varianteCle(k, textures){
+  const s = k + "|" + Object.entries(textures).map(([a, b]) => [String(a).toLowerCase(), String(b).toLowerCase()])
+    .sort((p, q) => p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0).map(([a, b]) => a + "=" + b).join(";");
+  let h = 0x811C9DC5;
+  for (const o of new TextEncoder().encode(s)) h = Math.imul(h ^ o, 0x01000193) >>> 0;
+  return k + "__t" + h.toString(16).padStart(8, "0");
+}
+const variantesDemandees = new Set();
+function poseVisuel(m, e, zOrigine, visible){
+  let v = m.userData.visuel;
+  if (e.v && !dispo3d[e.v] && !variantesDemandees.has(e.v)) {    // pas encore fabriqué : le serveur le fait
+    variantesDemandees.add(e.v); fetch("/api/modeles3d/manquants", {method: "POST", body: "{}"});
+  }
+  const k = e.v && dispo3d[e.v] ? e.v : e.k;                       // en attendant : le bâtiment d'origine
+  if (!modeJeu || !dispo3d[k]) { if (v) v.visible = false; return false; }
+  if (!v || v.userData.k !== k) {
+    if (v) groupeVisuels.remove(v);
+    v = m.userData.visuel = new THREE.Group(); v.userData.k = k; groupeVisuels.add(v);
+    modele3d(k).then(sc => { if (sc && m.userData.visuel === v && !v.children.length) v.add(sc.clone()); });
+  }
+  v.position.copy(V(e.x, e.y, zOrigine)); v.rotation.set(0, e.yaw * Math.PI / 180, 0); v.visible = visible;
+  return true;
+}
+const matFantome = new THREE.MeshLambertMaterial({color: 0xff8a3d, transparent: true, opacity: .55});
+const fantome = new THREE.Mesh(boite, matFantome); fantome.visible = false; scene.add(fantome);
+
+// ---------------------------------------------------------------- relief
+async function chargeRelief(){
+  const buf = await (await fetch("/relief.bin", {cache: "no-store"})).arrayBuffer();
+  const n = new Int32Array(buf, 0, 1)[0];
+  const [pas, bord] = new Float32Array(buf, 4, 2);
+  const H = new Float32Array(buf.slice(12, 12 + n * n * 4));
+  const lave = new Uint8Array(buf, 12 + n * n * 4, n * n);
+  const route = new Uint8Array(buf, 12 + n * n * 5, n * n);
+  relief = {n, pas, bord, H};
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const k = i * n + j, h = H[k];
+    pos.set([-bord + i * pas, h, -(-bord + j * pas)], k * 3);
+    if (lave[k]) c.setRGB(1.0, .38, .08);
+    else if (route[k]) c.setRGB(.55, .45, .33);
+    else { const a = Math.min(1, Math.max(0, (h + 1500) / 6000)); c.setRGB(.30 + .35 * a, .22 + .28 * a, .24 + .30 * a); }
+    col.set([c.r, c.g, c.b], k * 3);
+  }
+  const idx = new Uint32Array((n - 1) * (n - 1) * 6); let t = 0;
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) {
+    const a = i * n + j, b = (i + 1) * n + j, d = i * n + j + 1, e = (i + 1) * n + j + 1;
+    idx.set([a, b, d, b, e, d], t); t += 6;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeVertexNormals();
+  if (terrain) { scene.remove(terrain); terrain.geometry.dispose(); }
+  terrain = new THREE.Mesh(g, new THREE.MeshLambertMaterial({vertexColors: true}));
+  terrain.visible = !modeJeu || !monde;
+  scene.add(terrain);
+  // limites : map Source (rouge) et bord du terrain (jaune), au sol et au plafond
+  for (const [d, coul] of [[16384, 0xff5d5d], [bord, 0xffc145]]) for (const z of [0, 7168]) {
+    const p = [V(-d, -d, z), V(d, -d, z), V(d, d, z), V(-d, d, z)];
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({color: coul})));
+  }
+  $("l_bord").textContent = "±" + Math.round(bord).toLocaleString("fr");
+}
+function sol(x, y){
+  const {n, pas, bord, H} = relief;
+  const fx = (x + bord) / pas, fy = (y + bord) / pas;
+  const i = Math.min(n - 2, Math.max(0, Math.floor(fx))), j = Math.min(n - 2, Math.max(0, Math.floor(fy)));
+  const tx = Math.min(1, Math.max(0, fx - i)), ty = Math.min(1, Math.max(0, fy - j));
+  return H[i*n+j]*(1-tx)*(1-ty) + H[(i+1)*n+j]*tx*(1-ty) + H[i*n+j+1]*(1-tx)*ty + H[(i+1)*n+j+1]*tx*ty;
+}
+function visee(ev){
+  // point du relief sous la souris : marche le long du rayon puis affine par dichotomie
+  if (!relief) return null;                                            // écran d'accueil : aucune map ouverte
+  const r = new THREE.Raycaster(); const ndc = new THREE.Vector2((ev.clientX / innerWidth) * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
+  r.setFromCamera(ndc, camera);
+  const o = r.ray.origin, d = r.ray.direction;
+  const dessous = t => { const p = o.clone().addScaledVector(d, t); return p.y < sol(p.x, -p.z); };
+  let prec = 0;
+  for (let t = 50; t < 120000; t += 120) {
+    if (dessous(t)) { let a = prec, b = t; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; dessous(m) ? b = m : a = m; }
+      const p = o.clone().addScaledVector(d, b); return {x: p.x, y: -p.z, z: p.y}; }
+    prec = t;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- objets
+function catalogue(k){
+  if (exp.catalogue[k]) return exp.catalogue[k];
+  const m = R.modeles[k]; if (!m) return null;
+  return {chemin: m.chemin, cat: "batiment", mn: [m.min[0], m.min[1]], mx: [m.max[0], m.max[1]], haut: m.max[2] - m.min[2], mnz: m.min[2],
+          taille: [m.max[0]-m.min[0], m.max[1]-m.min[1], m.max[2]-m.min[2]], importe: true};
+}
+function coins(k, x, y, yaw){
+  const c = catalogue(k), a = yaw * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+  return [[c.mn[0], c.mn[1]], [c.mx[0], c.mn[1]], [c.mx[0], c.mx[1]], [c.mn[0], c.mx[1]], [(c.mn[0]+c.mx[0])/2, (c.mn[1]+c.mx[1])/2]]
+    .map(([u, v]) => [x + u * co - v * si, y + u * si + v * co]);
+}
+const solMin = (k, x, y, yaw) => Math.min(...coins(k, x, y, yaw).map(([a, b]) => sol(a, b)));
+
+function etatObjet(id){
+  // position voulue = retouche (absolue) sinon ce que le générateur a posé ; null = supprimé
+  const b = base.get(id);
+  const aj = R.ajouts.find(a => a.id === id);
+  if (aj) return {k: aj.k, v: aj.textures && Object.keys(aj.textures).length ? varianteCle(aj.k, aj.textures) : null,
+                  x: +aj.x, y: +aj.y, yaw: +aj.yaw || 0, dz: +aj.dz || 0, ajout: true, modifie: true};
+  if (!b || id.startsWith("ajout_")) return null;
+  const r = R.objets[id];
+  if (r && r.supprime) return null;
+  if (r) return {k: b.k, x: +r.x, y: +r.y, yaw: +r.yaw, dz: +r.dz || 0, modifie: true};
+  if (b.modifie) return {k: b.k, x: b.orig[0], y: b.orig[1], yaw: b.orig[2], dz: 0, modifie: false};
+  return {k: b.k, x: b.x, y: b.y, yaw: b.yaw, dz: 0, modifie: false};
+}
+function majObjet(id){
+  const e = etatObjet(id);
+  let m = meshes.get(id);
+  if (!e || !catalogue(e.k)) { if (m) { m.visible = false; if (m.userData.visuel) m.userData.visuel.visible = false; } return; }
+  const c = catalogue(e.k);
+  if (!m) { m = new THREE.Mesh(boite, mats[c.cat]); m.userData = {id, type: "objet"}; meshes.set(id, m); groupeObjets.add(m); }
+  const b = base.get(id);
+  if (m.userData.decal === undefined)   // enfoncement d'origine (z posé par le générateur − sol le plus bas sous l'empreinte)
+    m.userData.decal = b ? b.z - solMin(b.k, b.x, b.y, b.yaw) - (m.userData.dz0 = e.dz) : -8 - (m.userData.dz0 = 0);
+  const z = solMin(e.k, e.x, e.y, e.yaw) + m.userData.decal + e.dz;
+  const [cx, cy] = coins(e.k, e.x, e.y, e.yaw)[4];
+  const h = Math.max(16, c.haut);
+  m.scale.set(Math.max(16, c.mx[0] - c.mn[0]), h, Math.max(16, c.mx[1] - c.mn[1]));
+  m.position.copy(V(cx, cy, z + h / 2));
+  m.rotation.set(0, e.yaw * Math.PI / 180, 0);
+  m.visible = filtres[c.cat] !== false;
+  const jeu = poseVisuel(m, e, z - (c.mnz || 0), m.visible);
+  const choisi = sel && sel.id === id;
+  m.material = jeu ? (choisi ? matSelJeu : e.modifie ? matModJeu : matCache)
+                   : (choisi ? matSel : (e.modifie ? mats[c.cat + "_mod"] : mats[c.cat]));
+  m.userData.k = e.k;
+}
+function majMorceau(nom){
+  const d = exp.dantooine.find(m => m.nom === nom); const r = R.dantooine[nom] || {};
+  const x = r.x ?? d.x, y = r.y ?? d.y;
+  let m = morceaux.get(nom);
+  if (!m) { m = new THREE.Mesh(boite, mats.dantooine); m.userData = {id: nom, type: "morceau", k: "Dantooine : " + nom}; morceaux.set(nom, m); groupeMorceaux.add(m); }
+  const z = sol(x, y);
+  m.scale.set(d.l, 700, d.h); m.position.copy(V(x, y, z + 350));
+  m.material = sel && sel.id === nom ? (modeJeu ? matSelJeu : matSel)
+    : modeJeu ? matMorceauJeu : (R.dantooine[nom] ? mats.dantooine_mod : mats.dantooine);
+  m.visible = filtres.dantooine && !r.supprime;      // morceau supprimé : caché
+}
+function majTout(){
+  for (const id of new Set([...base.keys(), ...R.ajouts.map(a => a.id), ...meshes.keys()])) majObjet(id);
+  for (const d of exp.dantooine) majMorceau(d.nom);
+  const n = Object.keys(R.objets).length + R.ajouts.length + Object.keys(R.dantooine).length;
+  $("l_compte").textContent = `${[...meshes.values()].filter(m => m.visible).length} / ${n}`;
+  majSelection();
+}
+
+// ---------------------------------------------------------------- sauvegarde
+let derniereSauve = 0;
+async function sauve(action){
+  derniereSauve = Date.now();
+  const rep = await fetch("/api/retouches", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({retouches: R, action, base: versions.retouches})});
+  if (!rep.ok) { statut("⚠ Sauvegarde impossible"); return; }
+  const rr = await rep.json();
+  versions.retouches = rr.version;
+  if (rr.retouches) {          // Claude avait changé le fichier entre-temps : le serveur a fusionné, on reprend la fusion
+    R = rr.retouches; for (const c of ["objets", "modeles", "dantooine"]) R[c] = R[c] || {}; R.ajouts = R.ajouts || [];
+    majTout(); remplitListe();
+  }
+  statut("✔ " + action + " — clique « Générer » pour l'appliquer à la map");
+  $("b_generer").classList.add("principal");
+}
+function avant(){ pile.push(JSON.stringify(R)); if (pile.length > 200) pile.shift(); }
+function annuler(){
+  if (!pile.length) return;
+  R = JSON.parse(pile.pop()); majTout(); sauve("annulation");
+}
+const nomDe = id => { const e = etatObjet(id); return e ? e.k : id; };
+function ecrit(id, champs, action){
+  // champs absolus x, y, yaw, dz
+  const e = etatObjet(id);
+  const aj = R.ajouts.find(a => a.id === id);
+  if (aj) Object.assign(aj, champs);
+  else R.objets[id] = Object.assign({x: e.x, y: e.y, yaw: e.yaw, dz: e.dz}, R.objets[id] || {}, champs);
+  majObjet(id); majSelection();
+  if (action) sauve(action);
+}
+const rond = v => Math.round(v);
+
+// ---------------------------------------------------------------- sélection
+function choisir(s){
+  const ancien = sel; sel = s;
+  if (ancien) ancien.type === "objet" ? majObjet(ancien.id) : majMorceau(ancien.id);
+  if (s) s.type === "objet" ? majObjet(s.id) : majMorceau(s.id);
+  majSelection();
+}
+function majSelection(){
+  const p = $("selection");
+  if (!sel) { p.style.display = "none"; return; }
+  p.style.display = "block";
+  if (sel.type === "morceau") {
+    const d = exp.dantooine.find(m => m.nom === sel.id), r = R.dantooine[sel.id] || {};
+    $("s_nom").textContent = "Morceau de Dantooine : " + sel.id;
+    $("s_id").textContent = "Déplaçable seulement (le relief s'adapte à la génération). Crédit : Goldie / Bananakin.";
+    $("s_x").value = rond(r.x ?? d.x); $("s_y").value = rond(r.y ?? d.y);
+    $("s_yaw").disabled = $("s_dz").disabled = true; $("s_yaw").value = 0; $("s_dz").value = 0;
+    $("s_dupliquer").disabled = true; $("s_supprimer").disabled = true;
+    return;
+  }
+  const e = etatObjet(sel.id); if (!e) { sel = null; p.style.display = "none"; return; }
+  const c = catalogue(e.k);
+  $("s_nom").innerHTML = `<span class="pastille" style="background:#${COULEURS[c.cat].toString(16).padStart(6,"0")}"></span>${e.k}`;
+  $("s_id").textContent = (e.ajout ? "ajouté à la main" : sel.id) + " · " + c.taille.join(" × ");
+  $("s_yaw").disabled = $("s_dz").disabled = false; $("s_dupliquer").disabled = $("s_supprimer").disabled = false;
+  for (const [ch, v] of [["s_x", e.x], ["s_y", e.y], ["s_yaw", e.yaw], ["s_dz", e.dz]])
+    if (document.activeElement !== $(ch)) $(ch).value = rond(v);
+}
+for (const ch of ["s_x", "s_y", "s_yaw", "s_dz"]) $(ch).addEventListener("change", () => {
+  if (!sel) return;
+  avant();
+  const v = +$(ch).value, cle = {s_x: "x", s_y: "y", s_yaw: "yaw", s_dz: "dz"}[ch];
+  if (sel.type === "morceau") {
+    const d = exp.dantooine.find(m => m.nom === sel.id);
+    R.dantooine[sel.id] = Object.assign({x: d.x, y: d.y}, R.dantooine[sel.id] || {}, {[cle]: v});
+    majMorceau(sel.id); sauve(`morceau ${sel.id} déplacé en ${rond(R.dantooine[sel.id].x)}, ${rond(R.dantooine[sel.id].y)}`);
+  } else ecrit(sel.id, {[cle]: v}, `${nomDe(sel.id)} : ${cle} = ${v}`);
+});
+function supprimer(){
+  if (!sel || sel.type !== "objet") return;
+  avant();
+  const id = sel.id, k = nomDe(id);
+  const i = R.ajouts.findIndex(a => a.id === id);
+  if (i >= 0) R.ajouts.splice(i, 1); else R.objets[id] = {supprime: true};
+  sel = null; majObjet(id); majSelection(); sauve(`${k} supprimé (${id})`);
+}
+function dupliquer(){
+  if (!sel || sel.type !== "objet") return;
+  const e = etatObjet(sel.id); avant();
+  const id = "ajout_" + Date.now().toString(36);
+  R.ajouts.push({id, k: e.k, x: rond(e.x + 300), y: rond(e.y - 300), yaw: e.yaw, dz: e.dz});
+  majObjet(id); choisir({type: "objet", id}); sauve(`${e.k} dupliqué`);
+}
+function retablir(){
+  if (!sel) return;
+  avant();
+  if (sel.type === "morceau") { delete R.dantooine[sel.id]; majMorceau(sel.id); sauve(`morceau ${sel.id} remis à sa place`); }
+  else if (R.objets[sel.id]) { const id = sel.id; delete R.objets[id]; const m = meshes.get(id); if (m) m.userData.decal = undefined; majObjet(id); majSelection(); sauve(`${nomDe(id)} rétabli`); }
+}
+$("s_supprimer").onclick = supprimer; $("s_dupliquer").onclick = dupliquer; $("s_retablir").onclick = retablir;
+
+// ---------------------------------------------------------------- souris
+const lanceur = new THREE.Raycaster();
+let appui = null;          // {x, y, cible, decal, bouge}
+function pointe(ev){
+  const ndc = new THREE.Vector2((ev.clientX / innerWidth) * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
+  lanceur.setFromCamera(ndc, camera);
+  const hits = lanceur.intersectObjects([...groupeObjets.children, ...groupeMorceaux.children].filter(m => m.visible), false);
+  return hits.length ? hits[0].object : null;
+}
+rendu.domElement.addEventListener("pointerdown", ev => {
+  if (ev.button !== 0) return;
+  if (placement) {
+    const p = visee(ev); if (!p) return;
+    avant();
+    const id = "ajout_" + Date.now().toString(36);
+    R.ajouts.push({id, k: placement, x: rond(p.x), y: rond(p.y), yaw: 0, dz: 0});
+    majObjet(id); sauve(`${placement} ajouté en ${rond(p.x)}, ${rond(p.y)}`);
+    if (!ev.shiftKey) { finPlacement(); choisir({type: "objet", id}); }
+    controles.enabled = false; setTimeout(() => controles.enabled = true, 0);
+    return;
+  }
+  const cible = pointe(ev);
+  appui = {x: ev.clientX, y: ev.clientY, cible, bouge: false};
+  if (cible) {
+    controles.enabled = false;
+    const p = visee(ev);
+    const e = cible.userData.type === "objet" ? etatObjet(cible.userData.id)
+      : (() => { const d = exp.dantooine.find(m => m.nom === cible.userData.id), r = R.dantooine[cible.userData.id] || {}; return {x: r.x ?? d.x, y: r.y ?? d.y}; })();
+    appui.decal = p ? [e.x - p.x, e.y - p.y] : [0, 0];
+    appui.avant = JSON.stringify(R);
+  }
+});
+addEventListener("pointermove", ev => {
+  const p = visee(ev);
+  $("l_souris").textContent = p ? `${rond(p.x)}, ${rond(p.y)}, ${rond(p.z)}` : "—";
+  if (placement && p) {
+    const c = catalogue(placement), h = Math.max(16, c.haut);
+    fantome.visible = true; fantome.scale.set(c.mx[0] - c.mn[0], h, c.mx[1] - c.mn[1]);
+    const [cx, cy] = coins(placement, p.x, p.y, 0)[4];
+    fantome.position.copy(V(cx, cy, solMin(placement, p.x, p.y, 0) + h / 2)); fantome.rotation.set(0, 0, 0);
+  }
+  if (appui && appui.cible) {
+    if (!appui.bouge && Math.hypot(ev.clientX - appui.x, ev.clientY - appui.y) > 4) {
+      appui.bouge = true; choisir({type: appui.cible.userData.type, id: appui.cible.userData.id});
+    }
+    if (appui.bouge && p) {
+      const x = rond((p.x + appui.decal[0]) / 16) * 16, y = rond((p.y + appui.decal[1]) / 16) * 16, id = appui.cible.userData.id;
+      if (appui.cible.userData.type === "objet") ecrit(id, {x, y});
+      else { R.dantooine[id] = {x, y}; majMorceau(id); majSelection(); }
+    }
+    return;
+  }
+  const m = !placement && pointe(ev), info = $("info");
+  if (m) { info.style.display = "block"; info.style.left = ev.clientX + 14 + "px"; info.style.top = ev.clientY + 10 + "px"; info.textContent = m.userData.k; }
+  else info.style.display = "none";
+});
+addEventListener("pointerup", ev => {
+  if (!appui) return;
+  const a = appui; appui = null; controles.enabled = true;
+  if (a.cible && a.bouge) {
+    pile.push(a.avant);
+    const id = a.cible.userData.id;
+    if (a.cible.userData.type === "objet") { const e = etatObjet(id); sauve(`${e.k} déplacé en ${rond(e.x)}, ${rond(e.y)}`); }
+    else sauve(`morceau ${id} déplacé en ${rond(R.dantooine[id].x)}, ${rond(R.dantooine[id].y)}`);
+  } else if (Math.hypot(ev.clientX - a.x, ev.clientY - a.y) <= 4) {
+    choisir(a.cible ? {type: a.cible.userData.type, id: a.cible.userData.id} : null);
+  }
+});
+rendu.domElement.addEventListener("contextmenu", ev => ev.preventDefault());
+
+// ---------------------------------------------------------------- clavier
+addEventListener("keydown", ev => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) { if (ev.key === "Escape") document.activeElement.blur(); return; }
+  const k = ev.key.toLowerCase();
+  if (!ev.ctrlKey && !ev.altKey && TOUCHES_DEPL[ev.code]) { touches.add(ev.code); if (ev.code === "Space") ev.preventDefault(); return; }
+  if (ev.ctrlKey && k === "z") { ev.preventDefault(); annuler(); return; }
+  if (ev.ctrlKey && k === "d") { ev.preventDefault(); dupliquer(); return; }
+  if (k === "escape") { finPlacement(); choisir(null); return; }
+  if (k === "t") { vueDessus(); return; }
+  if (k === "v") { basculeMode(); return; }
+  if (k === "f" && sel) { const m = sel.type === "objet" ? meshes.get(sel.id) : morceaux.get(sel.id); cadre(m.position, 3000); return; }
+  if (k === "delete") { supprimer(); return; }
+  if (!sel || sel.type !== "objet") return;
+  const e = etatObjet(sel.id), pas = ev.shiftKey ? 1 : 15, pz = ev.shiftKey ? 16 : 1;   // précis par défaut en hauteur (1 unité), Maj = 16
+  if (ev.code === "KeyQ" || ev.code === "KeyE") {   // touches A / E en AZERTY (Q / E en QWERTY)
+    const s = ev.code === "KeyQ" ? pas : -pas;
+    avant(); ecrit(sel.id, {yaw: ((e.yaw + s) % 360 + 360) % 360}, `${e.k} tourné`);
+  }
+  if (k === "pageup" || k === "pagedown") { ev.preventDefault(); avant(); ecrit(sel.id, {dz: e.dz + (k === "pageup" ? pz : -pz)}, `${e.k} hauteur ${e.dz + (k === "pageup" ? pz : -pz)}`); }
+});
+
+// ZQSD (positions physiques des touches : marche en AZERTY comme en QWERTY)
+const TOUCHES_DEPL = {KeyW: [0, 1, 0], KeyS: [0, -1, 0], KeyA: [-1, 0, 0], KeyD: [1, 0, 0], Space: [0, 0, 1], KeyC: [0, 0, -1]};
+const touches = new Set();
+let maj = false;
+addEventListener("keyup", ev => { touches.delete(ev.code); maj = ev.shiftKey; });
+addEventListener("keydown", ev => { maj = ev.shiftKey; }, true);
+addEventListener("blur", () => touches.clear());
+let tPrec = performance.now();
+function deplaceCamera(){
+  const t = performance.now(), dt = Math.min(.1, (t - tPrec) / 1000); tPrec = t;
+  if (!touches.size || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  let av = 0, dr = 0, ht = 0;
+  for (const c of touches) { const v = TOUCHES_DEPL[c]; dr += v[0]; av += v[1]; ht += v[2]; }
+  const avant3 = new THREE.Vector3(); camera.getWorldDirection(avant3);
+  avant3.y = 0; if (avant3.lengthSq() < 1e-6) avant3.set(0, 0, -1).applyQuaternion(camera.quaternion).setY(0);
+  if (avant3.lengthSq() < 1e-6) avant3.set(0, 0, -1);
+  avant3.normalize();
+  const droite = new THREE.Vector3(-avant3.z, 0, avant3.x);
+  // vitesse proportionnelle à l'altitude au-dessus du point regardé : lent de près, rapide de haut
+  const vit = Math.max(400, Math.min(12000, camera.position.distanceTo(controles.target) * 0.8)) * (maj ? 3 : 1) * dt;
+  const d = avant3.multiplyScalar(av * vit).add(droite.multiplyScalar(dr * vit)).add(new THREE.Vector3(0, ht * vit, 0));
+  camera.position.add(d); controles.target.add(d);
+}
+
+// ---------------------------------------------------------------- caméra
+function cadre(cible, dist){
+  controles.target.copy(cible);
+  camera.position.copy(cible).add(new THREE.Vector3(dist * .6, dist * .7, dist * .6));
+}
+function vueDessus(){
+  // toute la map si on est loin, sinon juste au-dessus de l'endroit regardé
+  controles.target.set(0, 0, 0); camera.position.set(0, 40000, 30); controles.update();
+}
+$("b_dessus").onclick = vueDessus;
+function basculeMode(){
+  modeJeu = !modeJeu;
+  $("b_mode").textContent = modeJeu ? "🎮 Vue jeu" : "▦ Vue blocs";
+  if (monde) monde.visible = modeJeu;
+  if (terrain) terrain.visible = !modeJeu || !monde;
+  majTout();
+}
+$("b_mode").onclick = basculeMode;
+$("b_annuler").onclick = annuler;
+
+// ---------------------------------------------------------------- palette et import
+function remplitListe(){
+  const q = $("recherche").value.toLowerCase().trim(), cat = $("categorie").value;
+  const cles = Object.keys(exp.catalogue).concat(Object.keys(R.modeles).filter(k => !exp.catalogue[k]))
+    .filter(k => (!q || k.includes(q) || catalogue(k).chemin.toLowerCase().includes(q)) && (!cat || catalogue(k).cat === cat)).sort();
+  $("liste").innerHTML = "";
+  for (const k of cles) {
+    const c = catalogue(k), d = document.createElement("div");
+    d.className = "item" + (placement === k ? " actif" : "");
+    d.innerHTML = `<b><span class="pastille" style="background:#${COULEURS[c.cat].toString(16).padStart(6,"0")}"></span>${k}${c.importe ? " ⇪" : ""}</b><span>${c.taille.map(rond).join(" × ")} · ${c.chemin.split("/").pop()}</span>`;
+    d.onclick = () => { placement === k ? finPlacement() : debutPlacement(k); };
+    $("liste").appendChild(d);
+  }
+}
+function debutPlacement(k){
+  placement = k; choisir(null);
+  $("mode").style.display = "block"; $("mode").textContent = `Clique sur le terrain pour poser « ${k} » (Maj = plusieurs, Échap = arrêter)`;
+  remplitListe();
+}
+function finPlacement(){ placement = null; fantome.visible = false; $("mode").style.display = "none"; if (exp) remplitListe(); }
+$("recherche").oninput = remplitListe; $("categorie").onchange = remplitListe;
+for (const [c, n] of Object.entries(NOMS_CAT)) if (c !== "dantooine") $("categorie").insertAdjacentHTML("beforeend", `<option value="${c}">${n}</option>`);
+$("o_ajouter").onclick = () => { $("o_ajouter").classList.add("actif"); $("o_importer").classList.remove("actif"); $("p_ajouter").style.display = "contents"; $("p_importer").style.display = "none"; };
+$("o_importer").onclick = () => { $("o_importer").classList.add("actif"); $("o_ajouter").classList.remove("actif"); $("p_ajouter").style.display = "none"; $("p_importer").style.display = "flex"; chercheMdl(); };
+let choixMdl = null, choixInstalle = null, minuteur = null, minuteurInv = null;
+const installe = () => $("src_mdl").value === "installe";
+// tailles en mètres (1 unité Source ≈ 1,9 cm)
+const metres = u => { const m = u * 0.01905; return m >= 10 ? Math.round(m) : m.toFixed(1).replace(".", ","); };
+function remplitSelect(id, options, valeur){
+  const s = $(id); s.innerHTML = options.map(([v, t]) => `<option value="${echappe(v)}">${echappe(t)}</option>`).join("");
+  s.value = options.some(o => o[0] === valeur) ? valeur : "";
+}
+async function chercheInstalle(plus){
+  const debut = plus ? $("resultats").querySelectorAll(".item").length : 0;
+  const q = $("rech_mdl").value, carte = $("carte_mdl").value, type = $("type_mdl").value, taille = $("taille_mdl").value;
+  const r = await (await fetch(`/api/inventaire?q=${encodeURIComponent(q)}&carte=${encodeURIComponent(carte)}&type=${type}&taille=${taille}&debut=${debut}`)).json();
+  if (!installe()) return;                 // réponse arrivée après un changement de source : on l'ignore
+  clearTimeout(minuteurInv);
+  if (!r.pret || r.etat === "en cours") minuteurInv = setTimeout(() => { if (installe() && $("p_importer").style.display !== "none" && !plus) chercheInstalle(); }, 2000);
+  if (!r.pret) {
+    $("resultats").innerHTML = r.etat === "erreur" ? `<span style="color:var(--alerte)">⚠ ${echappe(r.msg)}</span>`
+      : `<span style="color:var(--doux);font-size:12px">⏳ Lecture de tes maps et addons Workshop (≈1 min la première fois)… ${echappe(r.msg || "")}</span>`;
+    return;
+  }
+  // listes déroulantes : maps (avec le nombre de modèles) et types
+  const maps = Object.entries(r.par_map).sort((a, b) => a[0].localeCompare(b[0]));
+  remplitSelect("carte_mdl", [["", `🗺 Toutes les maps (${maps.length})`], ...maps.map(([c, n]) => [c, `${c} (${n})`])], carte);
+  if (carte && !r.par_map[carte]) remplitSelect("carte_mdl", [["", "🗺 Toutes les maps"], [carte, `${carte} (0)`]], carte);
+  const tys = Object.entries(r.types).filter(([k]) => r.par_type[k] || k === type);
+  remplitSelect("type_mdl", [["", "Tous les types"], ...tys.map(([k, t]) => [k, `${t} (${r.par_type[k] || 0})`])], type);
+  if (!plus) {
+    const ou = carte ? `dans ${carte}` : `dans ${r.nb_maps} maps Workshop + garrysmod\\maps`;
+    $("resultats").innerHTML = `<span style="color:var(--doux);font-size:12px">${r.total} modèle(s) ${echappe(ou)}, du plus grand au plus petit${r.etat === "en cours" ? " · ⏳ mise à jour…" : ""}${!carte && r.total > 100 ? "<br>💡 Choisis une map dans la liste pour voir seulement ses modèles." : ""}</span>`;
+    if (r.vig_en_cours) suitVignettes();
+    // images : seulement pour la map choisie dans le sélecteur, lancées toutes seules (une fois par map et par taille)
+    else if (carte && r.sans_vig && !vigAuto.has(carte + "|" + taille)) { vigAuto.add(carte + "|" + taille); fabriqueVignettes(); }
+  }
+  $("resultats").querySelector(".plus")?.remove();
+  for (const m of r.modeles) {
+    const d = document.createElement("div"); d.className = "item" + (choixMdl === m.chemin ? " actif" : "");
+    const src = m.addons.length ? "📦 " + m.addons[0].titre : "✔ jeu de base (tout le monde l'a)";
+    const t = m.taille ? `${metres(m.taille[0])} × ${metres(m.taille[1])} m, ${metres(m.taille[2])} m de haut` : "taille inconnue";
+    d.dataset.vig = m.vn;
+    d.innerHTML = `${m.vig ? `<img class="vig" loading="lazy" src="/vignette/${m.vn}.png">` : `<div class="vig"></div>`}<div class="txt"><b>${echappe(m.chemin.split("/").pop().replace(/\.mdl$/, ""))}</b><span>${echappe(r.types[m.type] || "")} · ${t}</span>${carte ? "" : `<span>🗺 ${echappe(m.maps.slice(0, 2).join(", "))}${m.nb_maps > 2 ? ` +${m.nb_maps - 2}` : ""}</span>`}</div>`;
+    d.title = `${m.chemin}
+${src}
+Maps : ${m.maps.join(", ")}`;
+    d.onclick = () => { choixMdl = m.chemin; choixInstalle = m; $("nom_import").value = m.chemin.split("/").pop().replace(".mdl", "").toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 30); $("b_importer").disabled = false;
+      $("resultats").querySelectorAll(".item.actif").forEach(x => x.classList.remove("actif")); d.classList.add("actif"); montreApercu(m.chemin); };
+    $("resultats").appendChild(d);
+  }
+  const vus = $("resultats").querySelectorAll(".item").length;
+  if (vus < r.total) {
+    const b = document.createElement("button"); b.className = "plus"; b.style.cssText = "flex:none;margin:4px 0";
+    b.textContent = `Voir la suite (${vus} sur ${r.total})`; b.onclick = () => chercheInstalle(true);
+    $("resultats").appendChild(b);
+  }
+}
+for (const id of ["carte_mdl", "type_mdl", "taille_mdl"]) $(id).onchange = () => chercheInstalle();
+// vignettes : petites images préparées par Blender (nom donné par le serveur)
+let minuteurVig = null, vigVus = 0;
+const vigAuto = new Set();
+async function fabriqueVignettes(){
+  // toute la map choisie (sans le filtre de type ni la recherche) : changer de type ne relance rien
+  const r = await poste_("/api/vignettes", {carte: $("carte_mdl").value, taille: $("taille_mdl").value});
+  if (!r.ok) return;
+  if (r.total) { vigVus = 0; suitVignettes(); }
+}
+async function suitVignettes(){
+  clearTimeout(minuteurVig);
+  const e = await (await fetch("/api/vignettes/etat")).json();
+  if (vigVus > e.faits.length) vigVus = 0;
+  const nouveaux = new Set(e.faits.slice(vigVus)); vigVus = e.faits.length;
+  for (const d of $("resultats").querySelectorAll(".item")) {
+    const v = d.querySelector("div.vig");
+    if (v && nouveaux.has(d.dataset.vig)) v.outerHTML = `<img class="vig" src="/vignette/${d.dataset.vig}.png">`;
+  }
+  let b = $("b_vig");
+  if (!b) { b = document.createElement("button"); b.id = "b_vig"; b.disabled = true; $("resultats").firstElementChild?.after(b); }
+  if (e.en_cours) {
+    b.disabled = true; b.textContent = `🖼 Préparation des images : ${e.fait} / ${e.total}… ${e.msg ? "(" + e.msg.replace(/…$/, "") + ")" : ""}`;
+    minuteurVig = setTimeout(() => { if (installe()) suitVignettes(); }, 1500);
+  } else b.remove();
+}
+$("src_mdl").onchange = () => { clearTimeout(minuteurVig); $("opt_installe").style.display = $("opt_installe2").style.display = installe() ? "flex" : "none"; choixMdl = null; $("b_importer").disabled = true;
+  $("b_importer").textContent = blocs() ? "Importer ce bâtiment" : "Importer ce modèle"; if (!blocs()) { $("zone_blocs").style.display = "none"; $("resultats").style.display = ""; } chercheMdl(); };
+// ---- bâtiments en blocs (brushes) d'une autre map : plan de dessus, choix d'un rectangle, aperçu, import
+const blocs = () => $("src_mdl").value === "blocs";
+const BL = {map: null, plan: null, sel: null, vue: null, glisse: null};
+const poste_ = async (u, d) => (await fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d || {})})).json();
+async function chercheBlocs(){
+  if (BL.plan) { $("resultats").style.display = "none"; $("zone_blocs").style.display = "flex"; dessinePlan(); return; }
+  $("resultats").style.display = ""; $("zone_blocs").style.display = "none";
+  const r = await (await fetch("/api/emprunt/maps")).json();
+  if (!r.pret) { $("resultats").innerHTML = `<span style="color:var(--doux);font-size:12px">⏳ Lecture de tes maps… (onglet « Props de mes maps installées » d'abord)</span>`; fetch("/api/inventaire"); setTimeout(() => { if (blocs() && !BL.plan) chercheBlocs(); }, 2000); return; }
+  const q = $("rech_mdl").value.toLowerCase();
+  const maps = r.maps.filter(m => !q || m.nom.toLowerCase().includes(q) || (m.addon && m.addon.titre.toLowerCase().includes(q)));
+  $("resultats").innerHTML = `<span style="color:var(--doux);font-size:12px">${maps.length} map(s). Choisis celle qui a le bâtiment. Les blocs d'une map sont le travail de son créateur : demande-lui l'accord et crédite-le.</span>`;
+  for (const m of maps.slice(0, 200)) {
+    const d = document.createElement("div"); d.className = "item";
+    d.innerHTML = `<b>${echappe(m.nom)}</b><span>${m.addon ? "📦 " + echappe(m.addon.titre) : "garrysmod\\maps"}${m.pret ? " · ✔ déjà lue" : ""}</span>`;
+    d.onclick = () => ouvreMapBlocs(m);
+    $("resultats").appendChild(d);
+  }
+}
+async function ouvreMapBlocs(m){
+  $("resultats").innerHTML = `<span style="color:var(--doux);font-size:12px" id="bl_attente">⏳ Lecture de ${echappe(m.nom)} (de quelques secondes à 1 min la première fois)…</span>`;
+  const t = setInterval(async () => { const e = await (await fetch("/api/emprunt/etat")).json(); if ($("bl_attente") && e.msg) $("bl_attente").textContent = "⏳ " + e.msg; }, 1000);
+  const r = await poste_("/api/emprunt/plan", {map: m.nom});
+  clearInterval(t);
+  if (!r.ok) { $("resultats").innerHTML = `<span style="color:var(--alerte)">⚠ ${echappe(r.erreur)}</span>`; return; }
+  BL.map = m; BL.plan = r.plan; BL.sel = null; BL.vue = null;
+  $("bl_map").textContent = "🗺 " + m.nom + (m.addon ? " — " + m.addon.titre : "");
+  // niveaux de hauteur (du plus bas au plus haut) ; on ouvre celui qui a le plus de bâtiments
+  const nv = BL.plan.niveaux || [];
+  $("bl_niveau").innerHTML = nv.map((n, i) => `<option value="${i}">Niveau ${i + 1} sur ${nv.length} · hauteur ${Math.round(n.z[0] * 0.01905)} à ${Math.round(n.z[1] * 0.01905)} m · ${n.batiments} bâtiment(s)</option>`).join("");
+  $("bl_niveau").style.display = nv.length > 1 ? "" : "none";
+  BL.niv = nv.length ? nv.reduce((m, n, i) => n.batiments > nv[m].batiments ? i : m, 0) : -1;
+  $("bl_niveau").value = BL.niv;
+  listeBats();
+  $("bl_voir").disabled = true; $("b_importer").disabled = true;
+  chercheBlocs();
+}
+// ce qui est dans le niveau choisi (bloc = [x0, y0, x1, y1, z0, z1], sol = [x0, y0, x1, y1, z haut])
+const nivZ = () => BL.niv >= 0 && BL.plan.niveaux ? BL.plan.niveaux[BL.niv].z : [-1e9, 1e9];
+const dansNiv = (z0, z1) => { const [a, b] = nivZ(); return z0 >= a - 1 && z1 <= b + 1; };
+const batsNiv = () => BL.plan.batiments.filter(b => b.niveau === undefined || BL.niv < 0 || b.niveau === BL.niv);
+function listeBats(){
+  const bs = batsNiv();
+  $("bl_liste").innerHTML = bs.length ? "" : `<span style="font-size:11px;color:var(--doux)">Aucun bâtiment repéré tout seul à ce niveau : trace un rectangle autour de celui que tu veux.</span>`;
+  for (const b of bs.slice(0, 80)) {
+    const d = document.createElement("div"); d.className = "item"; d.style.padding = "3px 6px"; d.dataset.id = b.id;
+    d.innerHTML = `<span>🏠 #${b.id} · ${metres(b.taille[0])} × ${metres(b.taille[1])} m, ${metres(b.taille[2])} m de haut · ${b.blocs} blocs</span>`;
+    d.onclick = () => choisitRect(b.r, b.z, true, b.id);
+    $("bl_liste").appendChild(d);
+  }
+}
+$("bl_niveau").onchange = () => { BL.niv = Number($("bl_niveau").value); BL.sel = null; BL.vue = null; $("bl_voir").disabled = true; $("b_importer").disabled = true; listeBats(); dessinePlan(); };
+$("bl_changer").onclick = () => { BL.plan = null; BL.map = null; $("b_importer").disabled = true; chercheBlocs(); };
+function vuePlan(){
+  const c = $("plan_blocs"), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  if (!BL.vue) {
+    const [x0, y0, x1, y1] = BL.niv >= 0 && BL.plan.niveaux ? BL.plan.niveaux[BL.niv].bord : BL.plan.bord, s = Math.min(w / (x1 - x0 + 256), h / (y1 - y0 + 256));
+    BL.vue = {s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2};
+  }
+  const v = BL.vue;
+  return {w, h, v, X: x => w / 2 + (x - v.cx) * v.s, Y: y => h / 2 - (y - v.cy) * v.s,
+          monde: (px, py) => [v.cx + (px - w / 2) / v.s, v.cy - (py - h / 2) / v.s]};
+}
+function dessinePlan(){
+  if (!BL.plan) return;
+  const c = $("plan_blocs"), g = c.getContext("2d"), P = vuePlan(), pl = BL.plan;
+  g.clearRect(0, 0, P.w, P.h);
+  g.fillStyle = "rgba(90,110,90,.25)";
+  for (const b of pl.sols) if (dansNiv(b[4], b[4])) g.fillRect(P.X(b[0]), P.Y(b[3]), (b[2] - b[0]) * P.v.s, (b[3] - b[1]) * P.v.s);
+  const bl = pl.blocs.filter(b => dansNiv(b[4], b[5]));
+  const zs = bl.map(b => b[5]); const zmin = Math.min(...zs, 0), zmax = Math.max(...zs, 1);
+  for (const b of bl) {
+    const t = (b[5] - zmin) / (zmax - zmin + 1), l = Math.round(70 + 150 * t);
+    g.fillStyle = `rgba(${l},${l},${l + 20},.55)`;
+    g.fillRect(P.X(b[0]), P.Y(b[3]), Math.max(1, (b[2] - b[0]) * P.v.s), Math.max(1, (b[3] - b[1]) * P.v.s));
+  }
+  g.strokeStyle = "#e8913a"; g.lineWidth = 1; g.fillStyle = "#e8913a"; g.font = "10px sans-serif";
+  for (const b of batsNiv()) { g.lineWidth = BL.sel && BL.sel.id === b.id ? 3 : 1; g.strokeRect(P.X(b.r[0]), P.Y(b.r[3]), (b.r[2] - b.r[0]) * P.v.s, (b.r[3] - b.r[1]) * P.v.s); g.fillText("#" + b.id, P.X(b.r[0]) + 2, P.Y(b.r[3]) + 10); }
+  const r = BL.glisse && BL.glisse.rect || BL.sel && BL.sel.r;
+  if (r) {
+    const x0 = Math.min(r[0], r[2]), x1 = Math.max(r[0], r[2]), y0 = Math.min(r[1], r[3]), y1 = Math.max(r[1], r[3]);
+    g.fillStyle = "rgba(120,200,255,.18)"; g.strokeStyle = "#78c8ff"; g.lineWidth = 2;
+    g.fillRect(P.X(x0), P.Y(y1), (x1 - x0) * P.v.s, (y1 - y0) * P.v.s); g.strokeRect(P.X(x0), P.Y(y1), (x1 - x0) * P.v.s, (y1 - y0) * P.v.s);
+  }
+}
+function choisitRect(r, z, zoom, id){
+  r = [Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3])].map(Math.round);
+  if (!z) {                                          // hauteur : celle des blocs du rectangle
+    const d = BL.plan.blocs.filter(b => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return dansNiv(b[4], b[5]) && cx >= r[0] && cx <= r[2] && cy >= r[1] && cy <= r[3]; });
+    z = d.length ? [Math.min(...d.map(b => b[4])), Math.max(...d.map(b => b[5]))] : [0, 512];
+  }
+  BL.sel = {r, z, id};
+  $("bl_liste").querySelectorAll(".item").forEach(x => x.classList.toggle("actif", Number(x.dataset.id) === id));
+  $("bl_liste").querySelector(".item.actif")?.scrollIntoView({block: "nearest"});
+  $("bl_z0").value = Math.floor(z[0]); $("bl_z1").value = Math.ceil(z[1]);
+  $("bl_voir").disabled = false; $("b_importer").disabled = true;
+  $("nom_import").value = (BL.map.nom.replace(/^(rp|gm|ttt|cs|de)_/, "").replace(/[^a-z0-9_]/gi, "_").toLowerCase() + "_bat").slice(0, 30);
+  if (zoom) { const P = vuePlan(); BL.vue = {cx: (r[0] + r[2]) / 2, cy: (r[1] + r[3]) / 2, s: Math.min(P.w / (r[2] - r[0] + 512), P.h / (r[3] - r[1] + 512))}; }
+  dessinePlan();
+  montreBlocs();
+}
+(() => {
+  const c = $("plan_blocs");
+  const pos = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.oncontextmenu = e => e.preventDefault();
+  c.onpointerdown = e => {
+    if (!BL.plan) return;
+    c.setPointerCapture(e.pointerId);
+    const [px, py] = pos(e);
+    BL.glisse = {bouton: e.button, px, py, depart: vuePlan().monde(px, py), vue: {...BL.vue}, rect: null};
+  };
+  c.onpointermove = e => {
+    const G = BL.glisse; if (!G) return;
+    const [px, py] = pos(e);
+    if (G.bouton === 2 || G.bouton === 1) { BL.vue.cx = G.vue.cx - (px - G.px) / BL.vue.s; BL.vue.cy = G.vue.cy + (py - G.py) / BL.vue.s; }
+    else if (Math.abs(px - G.px) + Math.abs(py - G.py) > 6) G.rect = [...G.depart, ...vuePlan().monde(px, py)];
+    dessinePlan();
+  };
+  c.onpointerup = e => {
+    const G = BL.glisse; BL.glisse = null; if (!G) return;
+    if (G.bouton !== 0) return;
+    if (G.rect) return choisitRect(G.rect, null, false);
+    const [x, y] = G.depart;                         // simple clic : plus petit bâtiment repéré sous la souris
+    const b = batsNiv().filter(b => x >= b.r[0] && x <= b.r[2] && y >= b.r[1] && y <= b.r[3])
+      .sort((a, b) => (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]) - (b.r[2] - b.r[0]) * (b.r[3] - b.r[1]))[0];
+    if (b) choisitRect(b.r, b.z, false, b.id); else dessinePlan();
+  };
+  c.onwheel = e => {
+    if (!BL.plan) return; e.preventDefault();
+    const [px, py] = pos(e), P = vuePlan(), [mx, my] = P.monde(px, py), f = e.deltaY < 0 ? 1.25 : 0.8;
+    BL.vue.s *= f; BL.vue.cx = mx - (px - P.w / 2) / BL.vue.s; BL.vue.cy = my + (py - P.h / 2) / BL.vue.s;
+    dessinePlan();
+  };
+  addEventListener("resize", dessinePlan);
+})();
+const demandeBlocs = () => ({map: BL.map.nom, r: BL.sel.r, z: [Number($("bl_z0").value), Number($("bl_z1").value)]});
+function montreBlocs(){
+  if (!BL.sel) return;
+  const d = demandeBlocs();
+  montreApercu(null, async () => {
+    const t = setInterval(async () => { const e = await (await fetch("/api/emprunt/etat")).json(); if (e.msg && apDemande) $("apercu_msg").textContent = "⏳ " + e.msg; }, 1000);
+    try {
+      const r = await poste_("/api/emprunt/apercu", d);
+      if (r.info) r.modele = {min: r.info.min, max: r.info.max, phy: true};
+      if (r.ok) { $("b_importer").disabled = false; BL.info = r.info; }
+      return r;
+    } finally { clearInterval(t); }
+  });
+}
+$("bl_voir").onclick = montreBlocs;
+$("bl_z0").onchange = $("bl_z1").onchange = () => { if (BL.sel) { BL.sel.z = [Number($("bl_z0").value), Number($("bl_z1").value)]; $("b_importer").disabled = true; } };
+$("b_refaire_inv").onclick = async () => { await fetch("/api/inventaire/refaire", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}); chercheMdl(); };
+async function chercheMdl(){
+  if (blocs()) return chercheBlocs();
+  if (installe()) return chercheInstalle();
+  choixInstalle = null;
+  const q = $("rech_mdl").value;
+  const r = await (await fetch("/api/modeles?q=" + encodeURIComponent(q))).json();
+  $("resultats").innerHTML = `<span style="color:var(--doux);font-size:12px">${r.total} modèle(s)${r.total > 150 ? " — précise la recherche" : ""}</span>`;
+  for (const m of r.modeles) {
+    const d = document.createElement("div"); d.className = "item" + (choixMdl === m ? " actif" : "");
+    d.innerHTML = `<b>${m.split("/").pop()}</b><span>${m}</span>`;
+    d.onclick = () => { choixMdl = m; $("nom_import").value = m.split("/").pop().replace(".mdl", "").toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 30); $("b_importer").disabled = false; chercheMdl(); montreApercu(m); };
+    $("resultats").appendChild(d);
+  }
+}
+// aperçu 3D du modèle choisi (petite scène à part, qui tourne toute seule)
+let ap = null, apDemande = 0;
+function initApercu(){
+  const boite = $("apercu");
+  const r = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  r.setPixelRatio(devicePixelRatio); r.toneMapping = THREE.ACESFilmicToneMapping;
+  boite.prepend(r.domElement);
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x554466, 2.2));
+  const so = new THREE.DirectionalLight(0xffffff, 2); so.position.set(1, 2, 1.5); sc.add(so);
+  const cam = new THREE.PerspectiveCamera(40, 1, 1, 100000);
+  const ctl = new OrbitControls(cam, r.domElement); ctl.autoRotate = true; ctl.autoRotateSpeed = 2.5; ctl.enableDamping = true;
+  const grille = new THREE.GridHelper(1, 8, 0x6b5f80, 0x3a3348); sc.add(grille);
+  ap = {r, sc, cam, ctl, grille, objet: null};
+  (function tourne(){
+    requestAnimationFrame(tourne);
+    if ($("p_importer").style.display === "none") return;
+    const w = boite.clientWidth, h = boite.clientHeight;
+    if (r.domElement.width !== Math.round(w * devicePixelRatio)) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    ctl.update(); r.render(sc, cam);
+  })();
+}
+async function montreApercu(chemin, demande){
+  if (!ap) initApercu();
+  const n = ++apDemande;
+  if (ap.objet) { ap.sc.remove(ap.objet); ap.objet = null; }
+  $("apercu_msg").textContent = "⏳ Préparation de l'aperçu (≈10 s la première fois)…";
+  let r;
+  try { r = demande ? await demande() : await (await fetch("/api/apercu", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({chemin, installe: installe()})})).json(); }
+  catch (e) { r = {erreur: "serveur injoignable"}; }
+  if (n !== apDemande) return;                    // un autre modèle a été choisi entre-temps
+  const t = r.modele && r.modele.min ? r.modele.max.map((v, i) => Math.round(v - r.modele.min[i])) : null;
+  const txtTaille = t ? `${t[0]} × ${t[1]} × ${t[2]} u (${(t[0] / 52).toFixed(1)} × ${(t[1] / 52).toFixed(1)} × ${(t[2] / 52).toFixed(1)} m)` : "";
+  if (!r.ok) { $("apercu_msg").textContent = "⚠ " + (r.erreur || "aperçu impossible") + (txtTaille ? " — " + txtTaille : ""); return; }
+  chargeur.load(r.url, g => {
+    if (n !== apDemande) return;
+    const o = g.scene;
+    o.traverse(m => { if (m.isMesh) { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(x => { x.vertexColors = false; if (x.color) x.color.multiplyScalar(1.6); }); } });
+    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3());
+    const R = Math.max(sz.x, sz.y, sz.z, 16);
+    ap.grille.scale.setScalar(R * 1.6); ap.grille.position.set(c.x, b.min.y, c.z);
+    ap.sc.add(o); ap.objet = o;
+    ap.ctl.target.copy(c); ap.cam.position.copy(c).add(new THREE.Vector3(R * 1.1, R * .7, R * 1.1));
+    ap.cam.near = R / 100; ap.cam.far = R * 50; ap.cam.updateProjectionMatrix();
+    $("apercu_msg").textContent = txtTaille + (r.modele.phy ? "" : " · ⚠ pas de collision");
+  }, undefined, () => { $("apercu_msg").textContent = "⚠ fichier 3D illisible"; });
+}
+$("rech_mdl").oninput = () => { clearTimeout(minuteur); minuteur = setTimeout(chercheMdl, 250); };
+$("b_importer").onclick = async () => {
+  const nom = $("nom_import").value.trim();
+  if (blocs()) {
+    if (!BL.sel) return;
+    $("b_importer").disabled = true; $("msg_import").textContent = "⏳ Import du bâtiment…";
+    const r = await poste_("/api/emprunt/importer", {...demandeBlocs(), nom});
+    $("b_importer").disabled = false;
+    if (r.erreur) { $("msg_import").textContent = "⚠ " + r.erreur; return; }
+    R.modeles = r.retouches.modeles; versions.retouches = r.version;
+    const i = r.info, ad = i.addon;
+    $("msg_import").textContent = `✔ « ${nom} » importé (${i.blocs} blocs, ${i.entites} objets) : il est dans l'onglet Ajouter. ` +
+      `Source : map ${i.map}${ad ? ` (addon Workshop « ${ad.titre} », id ${ad.id})` : ""}. ` +
+      `C'est le travail de son créateur : demande-lui l'accord et crédite-le (description de ta map).` +
+      (i.embarques.length ? ` ${i.embarques.length} fichier(s) de cette map (textures…) seront embarqués dans ta map compilée.` : "") +
+      (i.materiaux_absents.length ? ` ⚠ ${i.materiaux_absents.length} texture(s) introuvable(s), remplacées par une texture de test.` : "");
+    remplitListe(); $("o_ajouter").onclick(); $("recherche").value = nom; remplitListe();
+    return;
+  }
+  const r = await (await fetch("/api/importer", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({chemin: choixMdl, nom, installe: installe()})})).json();
+  if (r.erreur) { $("msg_import").textContent = "⚠ " + r.erreur; return; }
+  R.modeles = r.retouches.modeles; versions.retouches = r.version;
+  const ad = r.modele && r.modele.addon;
+  $("msg_import").textContent = `✔ « ${nom} » importé : il est dans l'onglet Ajouter.` +
+    (ad ? ` ⚠ La map aura besoin de l'addon Workshop « ${ad.titre} » (id ${ad.id}) sur le serveur et chez les joueurs. Vérifie que son créateur autorise la réutilisation, et crédite-le.` : "");
+  remplitListe(); $("o_ajouter").onclick(); $("recherche").value = nom; remplitListe();
+};
+
+// ---------------------------------------------------------------- filtres
+for (const [c, n] of Object.entries(NOMS_CAT)) {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" checked><span class="pastille" style="background:#${COULEURS[c].toString(16).padStart(6,"0")}"></span>${n}`;
+  l.querySelector("input").onchange = e => { filtres[c] = e.target.checked; majTout(); };
+  $("filtres").appendChild(l);
+}
+
+// ---------------------------------------------------------------- génération, compilation, suivi
+function statut(t){ $("statut").textContent = t; }
+$("b_generer").onclick = async () => { const r = await (await fetch("/api/generer", {method: "POST"})).json(); statut(r.ok ? "⚙ Génération en cours (≈30 s)…" : "Génération déjà en cours"); $("journal").style.display = "block"; };
+$("b_compiler").onclick = async () => { const r = await (await fetch("/api/compiler", {method: "POST"})).json(); statut(r.ok ? "▶ Compilation en cours (≈2 min)…" : "⚠ " + (r.erreur || "compilation déjà en cours")); $("journal").style.display = "block"; };
+$("b_journal").onclick = () => { $("journal").style.display = $("journal").style.display === "block" ? "none" : "block"; };
+
+// ---------------------------------------------------------------- console Claude
+let cVu = 0, cMinuteur = null, cEnCours = false, cheminClaude = null;
+function ouvreConsole(o){ $("console").style.display = o ? "flex" : "none"; $("limites").style.visibility = o ? "hidden" : "visible"; if (o) { $("c_message").focus(); litConsole(); } }
+$("b_console").onclick = () => ouvreConsole($("console").style.display !== "flex");
+$("c_fermer").onclick = () => ouvreConsole(false);
+function bulle(type, texte){
+  const d = document.createElement("div"); d.className = "bulle " + type;
+  if (type === "outil") d.textContent = "🔧 " + texte;
+  else if (type === "connexion") {
+    d.innerHTML = "🔑 Claude n'est pas encore connecté pour la console (à faire une seule fois). Ouvre PowerShell, colle cette commande, puis connecte-toi avec ton compte Claude dans la page qui s'ouvre :<br><code style='user-select:all;display:block;margin:6px 0;padding:6px;background:#15131c;border-radius:6px'></code>Ensuite renvoie ton message.";
+    d.querySelector("code").textContent = `& "${cheminClaude || "claude"}" auth login`;
+  }
+  else d.textContent = (type === "erreur" ? "⚠ " : "") + texte;
+  $("c_fil").appendChild(d); $("c_fil").scrollTop = $("c_fil").scrollHeight;
+}
+async function litConsole(){
+  clearTimeout(cMinuteur);
+  try {
+    const r = await (await fetch("/api/console?depuis=" + cVu)).json();
+    cheminClaude = r.claude;
+    for (const e of r.ev) { cVu = e.n + 1; if (e.type !== "fin") bulle(e.type, e.texte); }
+    cEnCours = r.en_cours;
+    $("c_stop").style.display = cEnCours ? "" : "none"; $("c_envoyer").disabled = cEnCours;
+    $("c_envoyer").textContent = cEnCours ? "⏳ Claude travaille…" : "Envoyer";
+    if (!r.claude) $("c_envoyer").title = "Claude Code introuvable sur ce PC";
+  } catch (e) {}
+  if (cEnCours || $("console").style.display === "flex") cMinuteur = setTimeout(litConsole, cEnCours ? 700 : 3000);
+}
+async function envoieConsole(){
+  const message = $("c_message").value.trim();
+  if (!message || cEnCours) return;
+  let contexte = "";
+  if ($("c_sel").checked && sel) {
+    if (sel.type === "objet") { const e = etatObjet(sel.id); contexte = `objet choisi ${sel.id} (modèle ${e.k}) en x=${Math.round(e.x)} y=${Math.round(e.y)} rotation=${e.yaw}° hauteur+=${e.dz}`; }
+    else contexte = `morceau de Dantooine choisi : ${sel.id}`;
+  }
+  const r = await (await fetch("/api/console", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message, contexte})})).json();
+  if (!r.ok) { bulle("erreur", r.erreur || "envoi impossible"); return; }
+  $("c_message").value = ""; cEnCours = true; litConsole();
+}
+$("c_envoyer").onclick = envoieConsole;
+$("c_message").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); envoieConsole(); } ev.stopPropagation(); });
+$("c_stop").onclick = () => fetch("/api/console/stop", {method: "POST"});
+$("c_nouveau").onclick = async () => { const r = await (await fetch("/api/console/nouveau", {method: "POST"})).json(); if (r.ok) { $("c_fil").innerHTML = ""; cVu = 0; bulle("texte", "Nouvelle conversation."); } };
+let tachesAvant = {};
+async function suivi(){
+  try {
+    const t = await (await fetch("/api/taches")).json();
+    const lignes = [];
+    if (t.log_gen) lignes.push("— Génération —\n" + t.log_gen);
+    if (t.log_comp) lignes.push("— Compilation —\n" + t.log_comp);
+    $("journal").textContent = lignes.join("\n\n");
+    $("b_generer").disabled = t.taches.generer === "en cours";
+    $("b_compiler").disabled = t.taches.compiler === "en cours" || t.taches.generer === "en cours";
+    if (tachesAvant.generer === "en cours" && t.taches.generer !== "en cours")
+      statut(t.taches.generer === "erreur" ? "⚠ La génération a échoué : ouvre le journal" : "✔ Map générée");
+    if (tachesAvant.compiler === "en cours" && t.taches.compiler !== "en cours") {
+      statut(t.taches.compiler === "erreur" ? "⚠ La compilation a échoué : ouvre le journal" : "✔ Map compilée et copiée dans Gmod");
+      jauges();
+    }
+    if (tachesAvant.modeles === "en cours" && t.taches.modeles !== "en cours") {
+      dispo3d = await (await fetch("/api/modeles3d")).json(); majTout(); statut("✔ Modèle importé prêt en 3D");
+    }
+    tachesAvant = t.taches;
+    // un modèle 3D vient d'arriver (même sans conversion : aperçu recopié) -> les objets posés passent de la boîte au modèle
+    if (versions.modeles3d !== undefined && t.versions.modeles3d !== versions.modeles3d) {
+      dispo3d = await (await fetch("/api/modeles3d", {cache: "no-store"})).json(); majTout();
+    }
+    // rechargement automatique quand le générateur (ou Claude) a changé quelque chose
+    for (const cle of ["export", "relief", "retouches", "monde"]) {
+      if (versions[cle] !== undefined && t.versions[cle] !== versions[cle]) {
+        if (cle === "monde") { versions.monde = t.versions.monde; await chargeMonde(); statut("↻ Map 3D mise à jour"); continue; }
+        if (cle === "retouches") {       // modifié par quelqu'un d'autre (Claude) : on reprend tout de suite ses retouches
+          const e = await (await fetch("/api/etat", {cache: "no-store"})).json();
+          R = e.retouches; for (const c of ["objets", "modeles", "dantooine"]) R[c] = R[c] || {}; R.ajouts = R.ajouts || [];
+          versions.retouches = e.retouches_version ?? t.versions.retouches; majTout(); remplitListe(); statut("↻ Modifications de Claude reçues");
+          t.versions.retouches = versions.retouches;
+          continue;
+        }
+        if (t.taches.generer === "en cours") continue;          // on attend la fin (export 3D compris)
+        if (cle === "retouches" && (appui || pile.length && Date.now() - derniereSauve < 1500)) continue;
+        versions = t.versions; await recharge(cle === "relief"); statut("↻ Map mise à jour"); break;
+      }
+    }
+    versions = Object.assign(versions, t.versions);
+  } catch (e) { statut("⚠ Serveur de l'éditeur arrêté ?"); }
+}
+async function jauges(){
+  const l = await (await fetch("/api/limites")).json();
+  const noms = {planes: "Plans", brushes: "Brushes", entities: "Entités", vertexes: "Sommets", faces: "Faces", leaves: "Zones (leaves)", dispinfos: "Déplacements"};
+  let h = l._date ? `<div class="ligne" style="margin-top:8px;color:var(--doux)"><span>Dernière compilation</span><span>${new Date(l._date * 1000).toLocaleString("fr")}</span></div>` : "<div style='margin-top:8px;color:var(--doux);font-size:12px'>Compile une fois pour voir les jauges.</div>";
+  for (const [k, n] of Object.entries(noms)) if (l[k]) {
+    const p = l[k][0] / l[k][1], c = p < .6 ? "var(--ok)" : p < .85 ? "var(--alerte)" : "var(--danger)";
+    h += `<div class="jauge"><div class="ligne"><span>${n}</span><span>${l[k][0].toLocaleString("fr")} / ${l[k][1].toLocaleString("fr")}</span></div><div class="fond"><div class="rempli" style="width:${(p*100).toFixed(1)}%;background:${c}"></div></div></div>`;
+  }
+  $("jauges").innerHTML = h;
+}
+
+// ---------------------------------------------------------------- chargement
+async function recharge(avecRelief){
+  document.querySelectorAll('#filtres label').forEach(l => { if (/dantooine/i.test(l.textContent)) l.style.display = 'none'; });
+  const e = await (await fetch("/api/etat", {cache: "no-store"})).json();
+  if (!e.export) { $("chargement").textContent = "Aucune map générée : clique « Générer »."; return; }
+  exp = e.export; R = e.retouches; if (e.retouches_version !== undefined) versions.retouches = e.retouches_version;
+  if (exp.dantooine && exp.dantooine.length) document.querySelectorAll('#filtres label').forEach(l => l.style.display = '');
+  for (const c of ["objets", "modeles", "dantooine"]) R[c] = R[c] || {};
+  R.ajouts = R.ajouts || [];
+  if (avecRelief || !relief) await chargeRelief();
+  base.clear(); for (const o of exp.objets) base.set(o.id, o);
+  for (const m of meshes.values()) groupeObjets.remove(m);
+  meshes.clear(); groupeVisuels.clear();
+  dispo3d = await (await fetch("/api/modeles3d")).json(); modeles3d.clear();
+  if (avecRelief || !monde) { statut("Chargement de la map en 3D (textures)…"); await chargeMonde(); }
+  majTout(); remplitListe();
+}
+// ---------------------------------------------------------------- accueil : choix de la map
+const echappe = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const poste = async (url, corps) => (await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+                                                      body: JSON.stringify(corps || {})})).json();
+async function accueil(){
+  const a = await (await fetch("/api/accueil", {cache: "no-store"})).json();
+  if (a.actuel) return a.actuel;
+  $("chargement").style.display = "none";
+  $("accueil").style.display = "block";
+  const msg = t => $("a_msg").textContent = t || "";
+  const affiche = acc => {
+    const b = $("a_projets");
+    if (!acc.projets.length) { b.innerHTML = '<div class="carte"><div class="txt">Aucune map pour l’instant : clique « Ajouter une map ».</div></div>'; return; }
+    b.innerHTML = acc.projets.map((p, i) => `<div class="carte ${p.dossier === acc.dernier ? "dernier" : ""} ${p.ok ? "" : "ko"}">
+      <div class="txt"><div class="nom">${echappe(p.nom)}</div><div class="desc">${p.ok ? echappe(p.description) : "⚠ atelier.json introuvable dans ce dossier"}</div>
+      <div class="dos">${echappe(p.dossier)}</div></div>
+      ${p.ok ? `<button class="principal" data-ouvrir="${i}">Ouvrir</button>` : ""}<button data-retirer="${i}" title="Retirer de la liste (ne supprime rien)">✕</button></div>`).join("");
+    b.querySelectorAll("[data-ouvrir]").forEach(x => x.onclick = () => ouvre(acc.projets[x.dataset.ouvrir].dossier));
+    b.querySelectorAll("[data-retirer]").forEach(x => x.onclick = async () => {
+      await poste("/api/projet/retirer", {dossier: acc.projets[x.dataset.retirer].dossier});
+      affiche(await (await fetch("/api/accueil", {cache: "no-store"})).json());
+    });
+  };
+  let fini;
+  const attente = new Promise(r => fini = r);
+  const ouvre = async dossier => {
+    msg("Ouverture…");
+    const r = await poste("/api/projet/ouvrir", {dossier});
+    if (!r.ok) return msg("⚠ " + r.erreur);
+    $("accueil").style.display = "none"; $("chargement").style.display = "";
+    fini(r);
+  };
+  const termine = r => { $("accueil").style.display = "none"; $("chargement").style.display = ""; fini(r); };
+  const occupe = (oui, texte) => { document.querySelectorAll("#accueil button").forEach(b => b.disabled = oui); msg(texte); };
+  $("a_ajouter").onclick = async () => {
+    $("a_form").style.display = $("a_choix").style.display = "none";
+    occupe(true, "Une fenêtre Windows s'ouvre pour choisir le dossier (elle est peut-être derrière le navigateur)…");
+    const r = await poste("/api/projet/ajouter");
+    occupe(false, "");
+    if (r.ok) return termine(r);
+    if (!r.choix_vmf) return msg("⚠ " + r.erreur);
+    // dossier sans atelier.json mais avec des .vmf : on demande laquelle (le .vmf d'origine ne sera jamais modifié)
+    const c = $("a_choix"); c.style.display = "flex";
+    c.innerHTML = `<h3 style="margin-top:0">Quelle map de ce dossier ?</h3><div class="d" style="color:var(--doux);font-size:12px">${echappe(r.dossier)}<br>
+      Ton fichier .vmf ne sera jamais modifié : l'Atelier travaille sur une copie (dossier « atelier_build »).</div>
+      <div class="choix-vmf">${r.choix_vmf.map((v, i) => `<button data-v="${i}">📄 ${echappe(v)}</button>`).join("")}</div>
+      <div class="rang"><button id="c_annuler_vmf">Annuler</button></div>`;
+    c.querySelectorAll("[data-v]").forEach(b => b.onclick = async () => {
+      occupe(true, "Lecture de la map (quelques secondes, plus pour une grosse map)…");
+      const q = await poste("/api/projet/depuis_vmf", {dossier: r.dossier, source: r.choix_vmf[b.dataset.v]});
+      occupe(false, "");
+      if (q.ok) return termine(q);
+      msg("⚠ " + q.erreur);
+    });
+    $("c_annuler_vmf").onclick = () => { c.style.display = "none"; };
+  };
+  $("a_nouvelle").onclick = () => {
+    $("a_choix").style.display = "none";
+    $("a_form").style.display = "flex";
+    if (!$("n_parent").value) $("n_parent").value = a.defaut_parent;
+    $("n_nom").focus();
+  };
+  $("n_annuler").onclick = () => { $("a_form").style.display = "none"; msg(""); };
+  $("n_nom").oninput = () => { $("n_nom").value = $("n_nom").value.toLowerCase().replace(/[^a-z0-9_]/g, "_"); };
+  $("n_parcourir").onclick = async () => {
+    occupe(true, "Une fenêtre Windows s'ouvre pour choisir l'emplacement…");
+    const r = await poste("/api/choisir_dossier", {titre: "Où créer la nouvelle map ?"});
+    occupe(false, "");
+    if (r.dossier) $("n_parent").value = r.dossier;
+  };
+  $("n_creer").onclick = async () => {
+    const nom = $("n_nom").value.trim();
+    if (!/^[a-z0-9_]{2,40}$/.test(nom)) return msg("⚠ Donne un nom : 2 à 40 caractères, minuscules, chiffres et _");
+    occupe(true, "Création de la map…");
+    const r = await poste("/api/projet/nouveau", {nom, parent: $("n_parent").value, taille: $("n_taille").value, sol: $("n_sol").value});
+    occupe(false, "");
+    if (r.ok) return termine(r);
+    msg("⚠ " + r.erreur);
+  };
+  $("a_verifier").onclick = async () => {
+    $("a_verif").innerHTML = '<div class="ligne-v">Vérification en cours (jusqu’à 30 s la première fois : on demande à Blender)…</div>';
+    const v = await (await fetch("/api/verif", {cache: "no-store"})).json();
+    $("a_verif").innerHTML = v.map(x => `<div class="ligne-v"><div class="i">${x.ok ? "✔" : (x.obligatoire ? "✖" : "–")}</div>
+      <div><div><b>${echappe(x.nom)}</b>${x.obligatoire ? "" : " <span class='d'>(facultatif)</span>"}</div><div class="d">${echappe(x.detail)}</div>
+      ${x.ok ? "" : `<div class="aide">${echappe(x.aide)}</div>`}</div></div>`).join("");
+  };
+  affiche(a);
+  return attente;
+}
+$("b_maps").onclick = async () => {
+  const r = await poste("/api/projet/fermer");
+  if (!r.ok) return statut("⚠ " + r.erreur);
+  location.reload();
+};
+const projetOuvert = await accueil();
+$("titre").textContent = "🪐 " + (projetOuvert.nom || "Atelier");
+document.title = "Atelier — " + (projetOuvert.nom || "");
+await recharge(true);
+const t0 = await (await fetch("/api/taches")).json(); versions = t0.versions; tachesAvant = t0.taches;
+const sp = exp.spawn; cadre(V(sp[0] + 4000, sp[1] - 4000, sol(sp[0], sp[1])), 9000);
+$("chargement").style.display = "none";
+statut("Prêt — choisis un objet ou ajoute-en un");
+jauges();
+setInterval(suivi, 2500);
+(function boucle(){ requestAnimationFrame(boucle); deplaceCamera(); controles.update(); rendu.render(scene, camera); })();
+</script>
+</body>
+</html>

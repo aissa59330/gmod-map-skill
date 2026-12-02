@@ -1,0 +1,6 @@
+reglages.json
+projets.json
+inventaire.json
+app/node_modules/
+app/serveur.log
+__pycache__/
